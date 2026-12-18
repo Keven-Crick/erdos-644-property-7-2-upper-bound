@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""verify_all.py: fail-closed verifier for the Erdős #644 (r = 7) 59/70 release kit.
+"""verify_all.py: fail-closed verifier for the Erdős #644 (r = 7) 16/19 release kit (version 1.1.0).
 
 Python 3 standard library only. Run from the kit root:
 
@@ -40,17 +40,18 @@ import re
 import subprocess
 import sys
 
-LEAN_FILE = "repro/lean/Erdos_644_59_70.lean"
-LEAN_SHA256 = "8a2e31579a5f902f087f85cad72ecc85939d65e6ff8f2035800b46b39873ffb9"
+LEAN_FILE = "repro/lean/Erdos_644_16_19.lean"
+LEAN_SHA256 = "860cef7df39cdccd2cc49c84e37d8a454c83238de0d0a14f8565d95e44f420e4"
 RECORDS = {"x86_64": "repro/receipts/lean_check_x86_64.json",
            "aarch64": "repro/receipts/lean_check_aarch64.json"}
 LEAN_BIN_SHA256 = {"x86_64": "d42bdbe506509e88ecadfef183c0df6f55ddb4dd0c7a9933cb224000c0688490",
                    "aarch64": "0575085986a3f5e80231fe297f710449847b31248919325df4af334b8cd33735"}
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
-REQUIRED = ["erdos644_bound_59_70", "Hyper.Arbitrary.round11", "Hyper.Arbitrary.round11All",
-            "Hyper.Round11.unrestricted", "Hyper.Round11.allRanks", "Hyper.Arbitrary.transfer",
+REQUIRED = ["erdos644_bound_16_19", "Hyper.Switch13.finite", "Hyper.Nineteen.exactCap",
+            "Hyper.Nineteen.rare", "Hyper.Back.last19", "Hyper.Arbitrary.transfer",
+            "erdos644_bound_59_70", "Hyper.Round11.unrestricted",
             "erdos644_bound_27_32", "Hyper.Arbitrary.exception"]
-EXPECTED_THEOREM_COUNT = 74
+EXPECTED_THEOREM_COUNT = 117
 FORBIDDEN = [r"\bsorry\b", r"\badmit\b", r"native_decide", r"bv_decide", r"implemented_by",
              r"\bextern\b", r"\bunsafe\b", r"\bopaque\b", r"partial\s+def", r"\baxiom\b",
              r"\bmacro\b", r"\belab\b", r"\bsyntax\b", r"\bnotation\b", r"#eval", r"#exit",
@@ -148,19 +149,19 @@ def run_controls(text, records):
     if not scan_source("import Init\nimport Lean\n" + text):
         failures.append("extra-import mutant accepted")
     base = records["x86_64"]
-    r = copy.deepcopy(base); r["theorems"]["erdos644_bound_59_70"] = ["propext", "sorryAx"]
+    r = copy.deepcopy(base); r["theorems"]["erdos644_bound_16_19"] = ["propext", "sorryAx"]
     if not check_record(r, "x86_64"):
         failures.append("non-standard-axiom record accepted")
     r = copy.deepcopy(base); r["warnings_count"] = 1
     if not check_record(r, "x86_64"):
         failures.append("record hiding a warning behind PASS accepted")
-    r = copy.deepcopy(base); del r["theorems"]["Hyper.Round11.unrestricted"]
+    r = copy.deepcopy(base); del r["theorems"]["Hyper.Nineteen.exactCap"]
     if not check_record(r, "x86_64"):
         failures.append("record missing a required theorem accepted")
     r = copy.deepcopy(base); r["file_sha256"] = "0" * 64
     if not check_record(r, "x86_64"):
         failures.append("record of a different file accepted")
-    line = "'erdos644_bound_59_70' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+    line = "'erdos644_bound_16_19' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
     good = "".join(f"'{n}' depends on axioms: [propext]\n" for n in base["theorems"])
     if not check_transcript(good + line, "control"):
         failures.append("transcript with a duplicated theorem line accepted")
@@ -205,7 +206,7 @@ def main():
         lean = args[i + 1]
     root = os.getcwd()
     if not os.path.exists(os.path.join(root, LEAN_FILE)):
-        print("FAIL: run from the kit root (repro/lean/Erdos_644_59_70.lean not found)")
+        print("FAIL: run from the kit root (repro/lean/Erdos_644_16_19.lean not found)")
         return 1
 
     text = open(os.path.join(root, LEAN_FILE), encoding="utf-8").read()

@@ -1,10 +1,17 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 
 \bibitem{bloom2026erdos644}
 Thomas~F. Bloom.
 \newblock {Erd\H{o}s} problems --- problem \#644.
 \newblock \url{https://www.erdosproblems.com/644} (accessed December 18, 2026),
   2026.
+
+\bibitem{crick2026r7v100}
+Keven Crick.
+\newblock An adaptive sixth-edge upper bound on transversal numbers of
+  $k$-uniform hypergraphs with property $(7, 2)$.
+\newblock Zenodo v1.0.0, \url{https://doi.org/10.5281/zenodo.25382788},
+  December 2026.
 
 \bibitem{crick2026r8910}
 Keven Crick.

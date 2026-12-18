@@ -16,16 +16,13 @@
 \usepackage{fancyhdr}
 \usepackage{titlesec}
 \usepackage[most]{tcolorbox}
-\usepackage{tikz}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
 \usepackage{xurl}
 \usepackage[
   colorlinks=true,
   linkcolor=NavyAccent,
   citecolor=TealAccent,
   urlcolor=NavyAccent,
-  pdftitle={An Adaptive Sixth-Edge Upper Bound on Transversal Numbers of k-Uniform Hypergraphs with Property (7, 2)},
+  pdftitle={An Exterior-Query Upper Bound on Transversal Numbers of k-Uniform Hypergraphs with Property (7, 2)},
   pdfauthor={Keven Crick},
   pdfsubject={Erdos Problem 644, Property (7, 2), Hypergraph Transversals, Lean 4}
 ]{hyperref}
@@ -34,7 +31,6 @@
 % Cohesive colorblind-safe palette
 \definecolor{NavyAccent}{HTML}{1B3B6F}
 \definecolor{TealAccent}{HTML}{0F766E}
-\definecolor{AmberAccent}{HTML}{B45309}
 \definecolor{SlateText}{HTML}{334155}
 \definecolor{TintBlue}{HTML}{F0F5FA}
 \definecolor{RowShade}{HTML}{F8FAFC}
@@ -51,8 +47,8 @@
 % Header & footer
 \pagestyle{fancy}
 \fancyhf{}
-\fancyhead[L]{\footnotesize\color{SlateText}\textit{An Adaptive Sixth-Edge Upper Bound for Property $(7, 2)$ Hypergraphs}}
-\fancyhead[R]{\footnotesize\color{SlateText}v1.0.0 --- December 2026}
+\fancyhead[L]{\footnotesize\color{SlateText}\textit{An Exterior-Query Upper Bound for Property $(7, 2)$ Hypergraphs}}
+\fancyhead[R]{\footnotesize\color{SlateText}v1.1.0 --- December 2026}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\hbox to\headwidth{\color{NavyAccent!35}\leaders\hrule height \headrulewidth\hfill}}
@@ -82,33 +78,33 @@
 % Title block
 \thispagestyle{plain}
 \begin{center}
-  {\LARGE\bfseries\color{NavyAccent} An Adaptive Sixth-Edge Upper Bound on Transversal\\[3pt]
-  Numbers of $k$-Uniform Hypergraphs with Property $(7, 2)$}\\[10pt]
+  {\LARGE\bfseries\color{NavyAccent} An Exterior-Query Upper Bound on Transversal Numbers\\[3pt]
+  of $k$-Uniform Hypergraphs with Property $(7, 2)$}\\[10pt]
   {\large\bfseries Keven Crick}\\[3pt]
   {\small Independent Researcher \quad $\cdot$ \quad \texttt{kevencrick@icloud.com} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0005-1705-5205}{\texttt{0009-0005-1705-5205}}}\\[4pt]
-  {\footnotesize Version \texttt{1.0.0} \quad $\cdot$ \quad December 18, 2026 \quad $\cdot$ \quad License: CC-BY-4.0 \quad $\cdot$ \quad Pure \texttt{Lean~4.37.0} (\texttt{Init} only)}
+  {\footnotesize Version \texttt{1.1.0} \quad $\cdot$ \quad December 18, 2026 \quad $\cdot$ \quad Concept DOI: \href{https://doi.org/10.5281/zenodo.25382787}{\texttt{10.5281/zenodo.25382787}} \quad $\cdot$ \quad License: CC-BY-4.0}
 \end{center}
 \vspace{4pt}
 
 \begin{abstract}
 \noindent
-Let $f(k, 7)$ be the smallest integer $t$ such that every $k$-uniform hypergraph $\mathcal{H}$ in which every selection of at most seven edges admits a $2$-element transversal (property $(7, 2)$, Erd\H{o}s Problem~\#644) satisfies $\tau(\mathcal{H}) \le t$. By retaining two earlier response edges after an extremal empty-core triple, inspecting their intersection profile, and adaptively choosing a sixth edge $W$ before branching between two overlapping subfamilies, this paper establishes for every integer $k \ge 2$ on an arbitrary (finite or infinite) ground set:
+Let $f(k, 7)$ be the smallest integer $t$ such that every $k$-uniform hypergraph $\mathcal{H}$ in which every selection of at most seven edges admits a $2$-element transversal (property $(7, 2)$, Erd\H{o}s Problem~\#644) satisfies $\tau(\mathcal{H}) \le t$. Superseding version \texttt{1.0.0} (\href{https://doi.org/10.5281/zenodo.25382788}{\texttt{10.5281/zenodo.25382788}}, which certified $\lceil (59k + 2(k \bmod 2))/70 \rceil$ and recorded a six-anchor static-finishing obstruction at $59/70$), we bypass that static barrier by taking two responses in each orientation of the extremal triple and spending part of the final query budget on vertices of a retained response lying \emph{outside} all three initial edges. This paper establishes for every integer $k \ge 2$ on an arbitrary (finite or infinite) ground set:
 \begin{equation*}
-f(k, 7) \;\le\; \left\lceil \frac{59k + 2(k \bmod 2)}{70} \right\rceil \qquad \left(\limsup_{k \to \infty} \frac{f(k, 7)}{k} \le \frac{59}{70} \approx 0.842857\right).
+f(k, 7) \;\le\; \left\lceil \frac{16k}{19} \right\rceil \qquad \left(\limsup_{k \to \infty} \frac{f(k, 7)}{k} \le \frac{16}{19} \approx 0.842105\right).
 \end{equation*}
-To our knowledge, this improves on the prior upper bounds $\lceil 7k/8 \rceil = 0.8750k$, $\lfloor 173k/200 \rfloor = 0.8650k$, $\lceil 6k/7 \rceil \approx 0.8571k$, and $\lfloor 11k/13 \rfloor \approx 0.8462k$, as well as on the intermediate bound $\lceil 27k/32 \rceil = 0.84375k$ (also proved inside the same module), which it never exceeds for any $k \ge 2$ and strictly improves upon from $k = 70$ and for every $k \ge 1{,}102$. Under the $7$-distinct-edges convention (\texttt{PropRDist}), the bound becomes $\max(6, \lceil (59k + 2(k \bmod 2))/70 \rceil)$, coinciding with the main bound for all $k \ge 6$. The complete proof is formalized in a single $3{,}982$-line pure-core \texttt{Lean~4.37.0} module (\nolinkurl{repro/lean/Erdos_644_59_70.lean}, \texttt{Init} only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}) verified independently on both \texttt{x86\_64} and \texttt{aarch64} across all $74$ audited theorems using strictly the standard axioms $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$. We also record a sharp six-set local barrier showing that static finishing queries on these six anchors alone cannot cross $59/70$, while the Erd\H{o}s Problem~\#644 conjecture $f(k, 7) \le \frac{3}{4}k + O(1)$ remains open (gap $13/140$).
+To our knowledge, this improves on version \texttt{1.0.0} by $1/1330$ in the leading coefficient, never exceeds the $59/70$ bound for any $k \ge 2$, first yields a strict gain at $k = 19$ ($16$ instead of $17$, proved via \texttt{Hyper.Nineteen.exactCap}), and is strictly tighter for every $k \ge 1{,}261$. Under the $7$-distinct-edges convention (\texttt{PropRDist}), the bound becomes $\max(6, \lceil 16k/19 \rceil)$, coinciding with $\lceil 16k/19 \rceil$ for all $k \ge 6$. The complete proof is formalized in a single $6{,}139$-line pure-core \texttt{Lean~4.37.0} module (\nolinkurl{repro/lean/Erdos_644_16_19.lean}, \texttt{Init} only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}) verified independently on both \texttt{x86\_64} and \texttt{aarch64} across all $117$ audited theorems using strictly the standard axioms $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$. Erd\H{o}s Problem~\#644's question whether $f(k, 7) = (\frac{3}{4} + o(1))k$ remains open (gap $7/76$).
 \end{abstract}
 
-\section{Introduction and Bound Progression}
+\section{Introduction, Changes Since \texttt{v1.0.0}, and Bound Progression}
 \label{sec:intro}
 
-A $k$-uniform hypergraph $\mathcal{H}$ has \emph{property $(7, 2)$} if every selection of at most seven edges admits a transversal of size at most $2$. Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza~\cite{efkt1992} proved $f(k, 7) \le \lceil 7k/8 \rceil = 0.8750k$ and conjectured $f(k, 7) \le \frac{3}{4}k + O(1)$ (Erd\H{o}s Problem~\#644~\cite{bloom2026erdos644}; see also~\cite{ffkw1999,kostochka2002,xiang2026,hashimoto2026,ibanez2026}, and~\cite{crick2026r8910} for companion bounds at $r \in \{8, 9, 10\}$).
+A $k$-uniform hypergraph $\mathcal{H}$ has \emph{property $(7, 2)$} if every selection of at most seven edges admits a transversal of size at most $2$. Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza~\cite{efkt1992} established $f(k, 7) \le \lceil 7k/8 \rceil = 0.8750k$ and posed the question whether $f(k, 7) = (\frac{3}{4} + o(1))k$ (Erd\H{o}s Problem~\#644~\cite{bloom2026erdos644}; see also~\cite{ffkw1999,kostochka2002,xiang2026,hashimoto2026,ibanez2026}, and~\cite{crick2026r8910} for companion bounds at $r \in \{8, 9, 10\}$).
 
-The extremal-triple minimization strategy and initial four-support patterns used at the start of our proof draw on the public development by \texttt{skyvegetable666} (\nolinkurl{github.com/skyvegetable666/erdos-644-11-over-13}, revision \texttt{671f726}, slope $11/13 \approx 0.846154$). All implications required here are formalized independently from first principles in pure \texttt{Lean~4.37.0} (\texttt{Init} only). Table~\ref{tab:ladder} summarizes the progression of upper bounds at $r = 7$.
+The extremal-triple minimization strategy and initial four-support patterns inherited from version \texttt{1.0.0}~\cite{crick2026r7v100} draw on the public development by \texttt{skyvegetable666} (\nolinkurl{github.com/skyvegetable666/erdos-644-11-over-13}, revision \texttt{671f726}, slope $11/13 \approx 0.846154$). All required implications are formalized end-to-end in pure \texttt{Lean~4.37.0} (\texttt{Init} only). Table~\ref{tab:ladder} summarizes the bound progression.
 
-\begin{scopebox}{Scope Boundary, Priority Caveat, and Open Conjecture}
+\begin{scopebox}{Changes Since \texttt{v1.0.0} (\texttt{10.5281/zenodo.25382788}) and Scope Boundary}
 \small
-To our knowledge, $\lceil (59k + 2(k \bmod 2))/70 \rceil$ returned zero prior hits across dated searches of Zenodo, arXiv, GitHub, \texttt{erdosproblems.com/644}, and \texttt{openproofnetwork.org} as of December~18, 2026 (absence of a search hit does not prove global priority). Both questions of Erd\H{o}s Problem~\#644 remain open: our leading coefficient $59/70$ remains $1/105$ above $5/6$ and $13/140$ above $3/4$.
+\textbf{Upgrade:} Replaces the \texttt{v1.0.0} bound $\lceil (59k + 2(k \bmod 2))/70 \rceil$ with the zero-slack bound $\lceil 16k/19 \rceil$ ($k \ge 2$), improving the leading coefficient by $1/1330$ with first strict improvement at $k = 19$ ($16$ vs.\ $17$, no equality claimed). \textbf{Erratum to \texttt{v1.0.0} prose:} The \texttt{v1.0.0} manuscript casually stated Erd\H{o}s's open question as $f(k, 7) \le \frac{3}{4}k + O(1)$; Erd\H{o}s Problem~\#644(i) and \texttt{FormalConjectures} ask $f(k, 7) = (\frac{3}{4} + o(1))k$ (corrected throughout \texttt{v1.1.0}; our \texttt{v1.0.0} theorems were unaffected). \textbf{Priority:} To our knowledge, $16/19$ returned zero rival hits across Zenodo, arXiv, GitHub, OEIS, \texttt{erdosproblems.com/644}, \texttt{openproofnetwork.org}, and \texttt{hexagonmath.org} as of December~18, 2026 (absence of a search hit does not prove global priority). Erd\H{o}s's $3/4$ question remains open (gap $7/76$).
 \end{scopebox}
 
 \begin{table}[htbp]
@@ -127,18 +123,20 @@ $\lceil 7k / 8 \rceil$ & $0.875000$ & $0.125000$ & $k \ge 1$ & EFKT (1992)~\cite
 $\lfloor 173k / 200 \rfloor + 10$ & $0.865000$ & $0.115000$ & $k \ge 1$ & Xiang (2026)~\cite{xiang2026} \\
 $\lfloor 11k / 13 \rfloor + 8$ & $0.846154$ & $0.096154$ & $k \ge 2$ & \texttt{skyvegetable666} (rev.~\texttt{671f726}) \\
 \rowcolor{RowShade}
-$\lceil 27k / 32 \rceil$ (intermediate) & $0.843750$ & $0.093750$ & $k \ge 2$ & \nolinkurl{erdos644_bound_27_32} (lines 11--3,050) \\
-\textbf{$\lceil (59k + 2(k \bmod 2)) / 70 \rceil$} & \textbf{$0.842857$} & \textbf{$0.092857$} & $k \ge 2$ & \textbf{\nolinkurl{erdos644_bound_59_70}} (this work) \\
+$\lceil 27k / 32 \rceil$ (intermediate) & $0.843750$ & $0.093750$ & $k \ge 2$ & \nolinkurl{erdos644_bound_27_32} (same file) \\
+$\lceil (59k + 2(k \bmod 2)) / 70 \rceil$ & $0.842857$ & $0.092857$ & $k \ge 2$ & \nolinkurl{erdos644_bound_59_70} (\texttt{v1.0.0}~\cite{crick2026r7v100}, same file) \\
+\rowcolor{RowShade}
+\textbf{$\lceil 16k / 19 \rceil$} & \textbf{$0.842105$} & \textbf{$0.092105$} & $k \ge 2$ & \textbf{\nolinkurl{erdos644_bound_16_19}} (\texttt{v1.1.0}, this work) \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Formal Statement, Convention Bridge, and Intermediate Bound}
+\section{Formal Statement, Convention Bridge, and Ancillary Scope}
 \label{sec:statement}
 
-The definition-unfolded headline theorem \nolinkurl{erdos644_bound_59_70} in \nolinkurl{repro/lean/Erdos_644_59_70.lean} states its hypotheses directly on an arbitrary type $\alpha$ and an arbitrary predicate $H : (\alpha \to \mathrm{Prop}) \to \mathrm{Prop}$ (with no finiteness assumption on $\alpha$ or $H$):
+The definition-unfolded headline theorem \nolinkurl{erdos644_bound_16_19} in \nolinkurl{repro/lean/Erdos_644_16_19.lean} uses the exact same hypothesis signature as \texttt{v1.0.0}:
 
-\begin{theorem}[Unrestricted Adaptive Sixth-Edge Bound, \textup{\nolinkurl{erdos644_bound_59_70}}]
+\begin{theorem}[Unrestricted Exterior-Query Bound, \textup{\nolinkurl{erdos644_bound_16_19}}]
 \label{thm:main}
 Let $\alpha$ be any type, let $k \ge 2$ be an integer, and let $H : (\alpha \to \mathrm{Prop}) \to \mathrm{Prop}$ be a family of sets such that:
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
@@ -147,72 +145,50 @@ Let $\alpha$ be any type, let $k \ge 2$ be an integer, and let $H : (\alpha \to 
 \end{enumerate}
 Then there exists a duplicate-free list $X : \mathrm{List}\,\alpha$ hitting every $A$ with $H(A)$ and satisfying
 \begin{equation*}
-70 \cdot |X| \;\le\; 59k + 69 + 2(k \bmod 2), \qquad \text{i.e.,} \qquad |X| \;\le\; t(k) \coloneqq \left\lceil \frac{59k + 2(k \bmod 2)}{70} \right\rceil.
+19 \cdot |X| \;\le\; 16k + 18, \qquad \text{i.e.,} \qquad |X| \;\le\; \left\lceil \frac{16k}{19} \right\rceil.
 \end{equation*}
-For $k = 1$, \textup{\nolinkurl{Hyper.Arbitrary.round11All}} establishes the sharp bound $\tau(H) \le \max(2, t(k)) = 2$.
 \end{theorem}
 
-\begin{remark}[Dominance Over the Intermediate $\lceil 27k/32 \rceil$ Bound]
-Lines 11--3,050 of \nolinkurl{Erdos_644_59_70.lean} also establish the intermediate bound \nolinkurl{erdos644_bound_27_32} ($32 \cdot |X| \le 27k + 31$, i.e.\ $\tau(H) \le \lceil 27k/32 \rceil$ for $k \ge 2$). The headline bound $t(k)$ improves the leading slope by $1/1120$, never exceeds $\lceil 27k/32 \rceil$ for any $k \ge 2$ (for $k \ge 32$ since $59k/70 + 2/70 \le 27k/32$, and verified for $2 \le k < 32$), equals $\lceil 59k/70 \rceil$ except when $k \equiv 51 \pmod{70}$, first beats $\lceil 27k/32 \rceil$ at $k = 70$ ($59$ vs.\ $60$), $k = 102$ ($86$ vs.\ $87$), and $k = 1{,}120$ ($944$ vs.\ $945$), and stays strictly tighter for every $k \ge 1{,}102$ (last tie $k = 1{,}101$).
+\begin{remark}[Dominance Chain and Exact Small-$k$ Treatment]
+Lines 16--3,987 of \nolinkurl{Erdos_644_16_19.lean} are byte-identical (SHA-256 \texttt{24ce2111\ldots}) to lines 11--3,982 of the \texttt{v1.0.0} file, re-proving both \nolinkurl{erdos644_bound_27_32} and \nolinkurl{erdos644_bound_59_70} verbatim inside the same module. The bound $\lceil 16k/19 \rceil$ never exceeds $\lceil (59k + 2(k \bmod 2))/70 \rceil$ for any $k \ge 2$, first beats it strictly at $k = 19$ ($16$ vs.\ $17$, proved by the dedicated lemma \texttt{Hyper.Nineteen.exactCap}; no lower-bound equality is claimed), also improves strictly at $k = 38, 51, 57, 76$, and remains strictly tighter for every $k \ge 1{,}261$ (last tie $k = 1{,}260$).
 \end{remark}
 
 \begin{proposition}[Bridge to \textup{\texttt{FormalConjectures}} and \textup{\texttt{PropRDist}}]
 \label{prop:fc}
 \mbox{}
 \begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
-  \item \textup{\textbf{\texttt{FormalConjectures} (\nolinkurl{ErdosProblems/644.lean}, commit \texttt{cf95275a}):}} Mapping any $V : \mathrm{Type}$ and $F : \mathrm{Set}\,(\mathrm{Finset}\,V)$ of $k$-element sets to $\alpha \coloneqq V$ and $H(A) \coloneqq \exists e \in F,\; \forall p,\; A(p) \leftrightarrow p \in e$, any $e : \mathrm{Fin}\,7 \to (\alpha \to \mathrm{Prop})$ has image of cardinality $\le 7$, yielding a $2$-transversal $S$ (padding if $|S| = 1$). Hence \textup{\texttt{Hypergraph.subfamilyTransversalBound k 7 2}} $\le t(k)$ for all $k \ge 2$, and $\limsup_{k\to\infty} f(k, 7)/k \le 59/70$ (desk mapping; formalizing this bridge requires \textup{\texttt{Mathlib}} and lies outside our pure-\textup{\texttt{Init}} artifact).
-  \item \textup{\textbf{At-Most-$7$ (\texttt{PropR}) vs.\ $7$-Distinct-Edges (\texttt{PropRDist}):}} Padding shorter selections by repeats shows \textup{\texttt{local7}} is equivalent to \textup{\texttt{PropR H 7}}. Under \textup{\texttt{PropRDist H 7}}, either $|H| \ge 7$ (in which case \textup{\texttt{local7}} holds) or $|H| \le 6$ (giving $\tau(H) \le 6$), yielding $\tau(H) \le \max(6, t(k))$, which coincides with $t(k)$ for all $k \ge 6$ (since $t(6) = 6$ and $t(5) = 5$).
+  \item \textup{\textbf{\texttt{FormalConjectures} (\nolinkurl{ErdosProblems/644.lean}, commit \texttt{cf95275a}):}} Via the identical desk mapping as in \texttt{v1.0.0}, Theorem~\ref{thm:main} implies \textup{\texttt{Hypergraph.subfamilyTransversalBound k 7 2}} $\le \lceil 16k/19 \rceil$ for every $k \ge 2$, and hence $\limsup_{k\to\infty} f(k, 7)/k \le 16/19$ (requiring \textup{\texttt{Mathlib}} and outside our pure-\textup{\texttt{Init}} artifact; does not settle \textup{\texttt{erdos\_644.parts.i}}).
+  \item \textup{\textbf{At-Most-$7$ (\texttt{PropR}) vs.\ $7$-Distinct-Edges (\texttt{PropRDist}):}} Under \textup{\texttt{PropRDist H 7}}, $\tau(H) \le \max(6, \lceil 16k/19 \rceil)$, which coincides with $\lceil 16k/19 \rceil$ for every $k \ge 6$ (since $\lceil 96/19 \rceil = 6$ and $\lceil 80/19 \rceil = 5$).
 \end{enumerate}
 \end{proposition}
 
-\section{Proof Architecture: Retaining Two Responses and an Adaptive Sixth Edge}
+\section{Crossing the \texorpdfstring{$59/70$}{59/70} Static Barrier via Exterior Queries}
 \label{sec:proof}
 
-The arbitrary-universe transfer (\texttt{Infinite.lean} / \nolinkurl{Hyper.Arbitrary.transfer}) reduces Theorem~\ref{thm:main} to finite hypergraphs by induction on the transversal budget $t$: at $t = 0$ take one edge; otherwise choose an edge $A$ and, for each $u \in A$, take a finite witness at budget $t - 1$ inside $\{E \in H : u \notin E\}$. For $k = 2$, at most seven edges cover all candidate pairs directly (\texttt{Tiny.small}).
+Version \texttt{1.0.0}~\cite{crick2026r7v100} documented a six-set local configuration of rank $70m$ showing that adding static finishing queries on those six anchors alone cannot improve on $59/70$. The \texttt{v1.1.0} proof (\texttt{Hyper.Switch13.finite} and \texttt{Hyper.Nineteen.exactCap}) leaves that static regime by changing the adaptive query architecture itself:
+\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Dual-Orientation Retained Responses (\texttt{Back.reduction2}, \texttt{Fwd.close}):} Starting from the extremal empty-core triple $(B, C, E)$, the proof takes two responses in \emph{both} orientations of the extremal triple, recording the forward and reverse overlap budgets (\texttt{Front.base}, \texttt{Back.Base}, \texttt{Finish.Base}).
+  \item \textbf{Exterior-Point Query (\texttt{reverseStep}):} Rather than restricting every query to the union $B \cup C \cup E$, the final adaptive query spends part of its budget on vertices of a retained response lying strictly \emph{outside} $B \cup C \cup E$. Every final contradiction still uses at most seven actual edges.
+  \item \textbf{Dedicated $k = 19$ Closure (\texttt{Hyper.Nineteen.exactCap}):} The boundary case $k = 19$ ($t = 16$) is handled by a separate finite case proof inside the same pure-\texttt{Init} module, eliminating parity slack completely.
+\end{enumerate}
 
-Assume $k \ge 3$ and suppose for contradiction that every query of size $\le t = t(k)$ has an avoiding edge. Given $s$ fixed edges, a pair $\{u, v\}$ is a \emph{candidate} if it meets all $s$ edges; covering every candidate inside $7 - s$ queries of size $\le t$ yields $7 - s$ avoiding edges whose union with the $s$ anchors contradicts \texttt{local7}.
-
-\subsection{Stage 1: Extremal Empty-Core Triple and Two Retained Responses}
-Select three edges $B, C, E$ with $B \cap C \cap E = \emptyset$ minimizing first $x = |B \cap E|$ and then $y = |B \cap C|$ with $x \ge y \ge z = |C \cap E|$. Write $X = B \cap C$, $Y = B \cap E$, $Z = C \cap E$, and let $D, U, V$ be the private parts of $B, C, E$ of sizes $\delta = k - x - y$, $u = k - y - z$, $v = k - x - z$. The base reduction (\texttt{R11.base}, inheriting \texttt{Reduction.lean}) yields $2x + y \le 2k - t + 1$, $2y \ge 2t - k$, $z \le x + y - 3t + 2k - 1$, $11k - 13t \ge 2$, and either $z \ge x - k + t$ or $z \ge 5t - 4k + x - y + 1$.
-
-Put $g = \max(0, k - t + z - x + 1)$, $r = \max(\delta + 1, 3k - 3t - z + g - 1)$, and $f = \max(0, y + z + r - t)$ (\texttt{R11.guards}). Choose a first response $G$ avoiding $X, D$, one point of $Y$, and all but $g$ points of $Z$; write $h = |B \cap G| = |Y \cap G|$. Then choose a second response $F$ avoiding $X$, $r' = \max(\delta + 1, h)$ points of $Y$ containing $Y \cap G$, and $z - f'$ points of $Z$ containing $Z \cap G$ (where $f' = \max(0, y + z + r' - t)$). Crucially, both $F$ and $G$ are retained and inspected before choosing the sixth edge. Testing two early covers on $\{B,C,E,F,G\}$ and $\{B,C,E,F\}$ forces $g > 0$, $x + y + v + u + 2g + j + q - i > 2t$, and $2k + i + 2j + o > 3t$ (where $q = |B \cap F|$, $i = |Y \cap F|$, $j = |Z \cap F|$, $o = |V \cap F|$), pinning $g = k - t + z - x + 1$ and $f = y + z + 4k - 5t - x$ (\texttt{R11.shape}).
-
-\subsection{Stage 2: Origin of the \texorpdfstring{$59/70$}{59/70} Coefficient and the Adaptive Sixth Edge \texorpdfstring{$W$}{W}}
-Define $M = x + k - z + j + g - t$. From \texttt{R11.budget} ($0 \le M \le y$, $M = 2k - 2t + j + 1$, $j \le f \le 2y + 6k - 8t - 1$, and $3y \le 2k - t + 1$), the critical capacity inequality $k + 2M \le 2t$ follows from
-\begin{equation*}
-3(k + 2M - 2t) \;\le\; 59k - 70t + 4.
-\end{equation*}
-For odd $k$, $59k - 70t + 4 \le 2$, forcing $k + 2M - 2t \le 0$; for even $k$, $59k - 70t + 4 \le 4$ while the left-hand side is divisible by $6$, saving an integer unit whenever $70 \mid k$ (checked across all $i \in \mathrm{Fin}\,70$ by kernel \texttt{decide} in \texttt{rounding}).
-
-Now query $Y \cup U \cup (Z \cap F) \cup (Z \cap G)$ together with $y - M$ vertices of $X$ (size $\le x + u + j + g + y - M = t$), obtaining an avoiding sixth edge $W$. Set $a = |X \cap W|$, $b = |V \cap W|$, $c = |Z \cap W|$, $d = |D \cap F \cap W|$, and $e = |(D \setminus F) \cap W|$. Three overlap tests on $\{B,C,E,F,G,W\}$, $\{B,C,E,F,W\}$, and the empty-core triple $\{B,E,W\}$ force $y + v + g + d > t$, $y + o + j + a + q + z + e > 2t$, and $x + a + d + e + b + c + 2t \le 3k + 1$ (\texttt{R11.endBounds}).
-
-\subsection{Stage 3: Two Overlapping Finishes}
-Although six edges are inspected during the argument, only one successful subfamily of at most five anchors is used to reach the final contradiction with at most seven actual edges:
-\begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
-  \item \textbf{Branch 1 ($k + z - a + b \le t + x$, four anchors $B, E, C, W$):} Construct three queries of loads $a + c + T + Q + L$, $k + a - c - T - Q - L$, and $k + z - a + b - T$ (with $T = \max(0, k + z - a + b - t)$, $P = \max(0, k + a - c - T - t)$, $Q = \min(P, z - c + b)$, $L = P - Q$), all $\le t$ by \texttt{R11.splitFinal} and covering every candidate pair in \texttt{CoverH.close}.
-  \item \textbf{Branch 2 ($k + z - a + b > t + x$, five anchors $B, C, E, G, W$):} Construct two queries starting from $X \cup (V \cap G) \cup (Z \cap G)$ and $(X \cap W) \cup (Y \cap G) \cup (Z \cap G) \cup (Z \cap W)$, splitting $D \cap W$ between them; both starting loads fit and their total $y + v + 2g + a + h + c + d + e \le 2t$ (\texttt{R11.endBounds}) forces a $7$-edge contradiction.
-\end{itemize}
-
-\section{Static-Finishing Barrier Remark at \texorpdfstring{$59/70$}{59/70}}
-\label{sec:barrier}
-
-\begin{remark}[Local Static-Finishing Obstruction — Honest Scope]
-For every integer $m \ge 1$, there exists a concrete $6$-set profile $\{B, C, E, F, G, W\}$ of uniform rank $70m$ (with $(x, y, z) = (27, 27, 17)m$ and $414m$ exterior points) realizing a valid local transcript of the three avoidance steps above at budget $t = 59m - 1$, such that for \emph{every} subset of $s \in \{0, \dots, 6\}$ anchors and every static list of $7 - s$ queries covering all candidate pairs, at least one query has load $\ge 59m$ (with equality attained on $\{B, C, E, W\}$). This obstruction is strictly \emph{local to static finishing queries on these six anchors}: the six sets themselves admit a $2$-transversal, they do not form a counterexample to Erd\H{o}s Problem~\#644, and the barrier does not rule out a different adaptive query choice before committing to $W$ or a global invariant excluding the transcript.
+\begin{remark}[Ancillary Modules Not Used by \textup{\nolinkurl{erdos644_bound_16_19}}]
+\nolinkurl{Erdos_644_16_19.lean} also includes two ancillary developments (\texttt{Hyper.Pack7.Graph} and \texttt{Hyper.Shadow} / \texttt{Hyper.Pack7.Exchange}) that are elaborated and axiom-checked during compilation but are \textbf{not used} in the proof of \nolinkurl{erdos644_bound_16_19}. In particular, \texttt{Hyper.Shadow.force} is a conditional lemma taking a bundle of numerical inequalities (\texttt{Stability.Inputs}) as a hypothesis and is not claimed as a standalone result.
 \end{remark}
 
 \section{Machine Verification and Anti-Vacuity Audit}
 \label{sec:verify}
 
-The standalone pure-core \texttt{Lean~4.37.0}~\cite{moura2021lean4} module \nolinkurl{repro/lean/Erdos_644_59_70.lean} (SHA-256 \texttt{8a2e31579a5f902f\ldots}, $3{,}982$ lines, $40$ internal sections, \texttt{import Init} only, $0$ \texttt{sorry}, $0$ \texttt{admit}, $0$ \texttt{native\_decide}, $0$ custom axioms) was independently verified across two architectures:
+The standalone pure-core \texttt{Lean~4.37.0}~\cite{moura2021lean4} module \nolinkurl{repro/lean/Erdos_644_16_19.lean} (SHA-256 \texttt{860cef7df39cdccd\ldots}, $6{,}139$ lines, \texttt{import Init} only, $0$ \texttt{sorry}, $0$ \texttt{admit}, $0$ \texttt{native\_decide}, $0$ custom axioms) was independently verified across two architectures:
 \begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
-  \item \textbf{Dual-ISA Kernel Elaboration:} \texttt{x86\_64-unknown-linux-gnu} ($48.42\,\mathrm{s}$) and \texttt{aarch64-unknown-linux-gnu} ($31.98\,\mathrm{s}$) both exit \texttt{0} under \texttt{lean -j 1} (peak RSS not recorded) with $0$ errors, $0$ warnings, and byte-identical \texttt{\#print axioms} output across all $74$ audited theorems (e.g., \texttt{erdos644\_bound\_59\_70}, \texttt{round11}, \texttt{round11All}, and \texttt{erdos644\_bound\_27\_32}), using strictly $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$. Per-theorem axiom summaries in \texttt{transcripts/} are reconstructed from the run records (not raw stdout captures; live replay emits raw stdout).
+  \item \textbf{Dual-ISA Kernel Elaboration:} \texttt{x86\_64-unknown-linux-gnu} ($89.62\,\mathrm{s}$) and \texttt{aarch64-unknown-linux-gnu} ($58.05\,\mathrm{s}$) both exit \texttt{0} under \texttt{lean -j 1} (peak RSS not recorded) with $0$ errors, $0$ warnings, and byte-identical \texttt{\#print axioms} output across all $117$ audited theorems (e.g., \texttt{erdos644\_bound\_16\_19}, \texttt{Switch13.finite}, \texttt{Nineteen.exactCap}, and inherited \texttt{erdos644\_bound\_59\_70} and \texttt{erdos644\_bound\_27\_32}), using strictly $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$. Per-theorem axiom summaries in \texttt{transcripts/} are reconstructed from the run records (not raw stdout captures; live replay emits raw stdout).
   \item \textbf{Fail-Closed Verifier (\nolinkurl{repro/verify_all.py}):} Runs $7/7$ built-in failing negative controls before checking manifest hashes, static token hygiene, and recorded receipts, emitting \nolinkurl{PASS_STATIC_AND_RECORDED} (live Lean not run) in default mode and \nolinkurl{PASS_STATIC_RECORDED_AND_LIVE} only after live Lean~\texttt{4.37.0} elaboration via \texttt{-{}-lean}.
-  \item \textbf{Tier-1 Anti-Vacuity Mutation Audit (\nolinkurl{mutant-triage/README.md}):} Lines 11--3,050 of \nolinkurl{Erdos_644_59_70.lean} are byte-identical (SHA-256 \texttt{d465baee\ldots}) to the intermediate $27/32$ development, so prefix mutant survivors of $59/70$ are a subset of prefix mutant survivors of $27/32$. Across all $23/23$ clean slices covering $41$ audited declarations (Table~\ref{tab:mutants}: all $8$ new Round-11 definitions, \texttt{Round11.rounding}, all $5$ Round-11 public/headline theorems, plus $27$ shared-prefix definitions and headline theorems), all $66/66$ falsifying-alarm mutants, $116/116$ unused-hypothesis-weakening mutants, and $22/22$ whole-file definition mutants were killed, all $72/72$ direct vacuity probes remained clear, and $0$ timeouts or resource errors occurred ($41$ benign control survivors: $18$ duplicate-hypothesis and $23$ tightness-strengthening). Intermediate internal helper lemmas ($162$ in the shared prefix and $26$ in the Round-11 delta) were exercised transitively and were not individually mutated (disclosed as Tier-1 exclusions; no claim of individual mutant coverage is made for them).
+  \item \textbf{Tier-1 Anti-Vacuity Mutation Audit (\nolinkurl{mutant-triage/README.md}):} Lines 16--3,987 of \nolinkurl{Erdos_644_16_19.lean} are byte-identical (SHA-256 \texttt{24ce2111\ldots}) to the \texttt{v1.0.0} file, so prefix survivors are covered by the \texttt{v1.0.0} audit ($23/23$ slices \texttt{PASS}, $372$ mutants, $72/72$ probes clear). Across the $5$ new Tier-1 Round-13 declarations (\texttt{Switch13.OK}, \texttt{Back.Weak}, \texttt{Nineteen.exactCap}, \texttt{Switch13.finite}, and \texttt{erdos644\_bound\_16\_19}), all $5/5$ slices passed ($63$ mutants: $25/25$ falsifying alarms, $15/15$ unused-hypothesis weakenings, and $18/18$ whole-file definition mutants killed; $9/9$ vacuity probes clear; $0$ timeouts/errors; $8$ benign controls), yielding $28/28$ cumulative slices \texttt{PASS} ($435$ mutants, $81/81$ probes clear, $0$ FA/HW/definition survivors; Table~\ref{tab:mutants}). Ancillary \texttt{Graph}/\texttt{Shadow} modules (including conditional \texttt{Shadow.force}) and intermediate internal helpers were not individually mutated and are transparently excluded from Tier-1 coverage claims.
 \end{itemize}
 
 \begin{table}[htbp]
 \centering
-\caption{Tier-1 specification anti-vacuity mutation audit summary (\nolinkurl{mutant-triage/README.md}, $23/23$ clean slices \texttt{PASS}, $0$ falsifying/weakening/definition survivors).}
+\caption{Cumulative Tier-1 specification anti-vacuity mutation audit (\nolinkurl{mutant-triage/README.md}, $28/28$ clean slices \texttt{PASS}, $0$ falsifying/weakening/definition survivors).}
 \label{tab:mutants}
 \scriptsize
 \setlength{\tabcolsep}{4.5pt}
@@ -221,17 +197,17 @@ The standalone pure-core \texttt{Lean~4.37.0}~\cite{moura2021lean4} module \noli
 \toprule
 \textbf{Audited Scope} & \textbf{Decls} & \textbf{Slices} & \textbf{Mutants} & \textbf{FA Killed} & \textbf{HW Killed} & \textbf{Def Killed} & \textbf{Probes Clear} \\
 \midrule
-Round-11 $59/70$ delta (\texttt{L3,052--3,982}) & 14 & 7/7 & 142 & 24/24 & 27/27 & 8/8 & 19/19 \\
+Round-13 $16/19$ delta (\texttt{L3,988--6,139}) & 5 & 5/5 & 63 & 25/25 & 15/15 & 18/18 & 9/9 \\
 \rowcolor{RowShade}
-Shared $27/32$ prefix (\texttt{L11--3,050}) & 27 & 16/16 & 230 & 42/42 & 89/89 & 14/14 & 53/53 \\
+Shared \texttt{v1.0.0} prefix ($27/32 + 59/70$) & 41 & 23/23 & 372 & 66/66 & 116/116 & 22/22 & 72/72 \\
 \midrule
-\textbf{Combined Tier-1 Audit} & \textbf{41} & \textbf{23/23} & \textbf{372} & \textbf{66/66} & \textbf{116/116} & \textbf{22/22} & \textbf{72/72} \\
+\textbf{Cumulative Tier-1 Audit} & \textbf{46} & \textbf{28/28} & \textbf{435} & \textbf{91/91} & \textbf{131/131} & \textbf{40/40} & \textbf{81/81} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 \section{Conclusion}
-We have established and kernel-verified in pure \texttt{Lean~4.37.0} (\texttt{Init} only) that every $k$-uniform hypergraph ($k \ge 2$, finite or infinite) with property $(7, 2)$ satisfies $f(k, 7) \le \lceil (59k + 2(k \bmod 2))/70 \rceil$, with $\tau(\mathcal{H}) \le \max(6, t(k))$ under the $7$-distinct-edges convention (coinciding for $k \ge 6$). Pushing past the static-finishing barrier at $59/70$ toward the conjectured $3k/4$ bound requires either a new pre-$W$ adaptive query or a non-local paradigm.
+Version \texttt{1.1.0} establishes and kernel-verifies in pure \texttt{Lean~4.37.0} (\texttt{Init} only) that every $k$-uniform hypergraph ($k \ge 2$, finite or infinite) with property $(7, 2)$ satisfies $f(k, 7) \le \lceil 16k/19 \rceil$, bypassing the \texttt{v1.0.0} six-anchor static-finishing barrier at $59/70$ via exterior-point queries while leaving Erd\H{o}s's asymptotic $3/4$ question open (gap $7/76$).
 
 {\footnotesize
 \bibliographystyle{plain}

@@ -1,3 +1,9 @@
+/- Erdős #644 · Round 13 · Keven Crick · kevencrick@icloud.com
+   Standalone Lean 4.37.0 proof. See erdos644_bound_16_19 at the end.
+   The only import is Init. Ancillary graph and trace results precede the final proof. -/
+import Init
+
+-- ===== reference/Erdos_644_59_70.lean =====
 /- Erdős #644, Part I. The unrestricted upper bound ceil((59k+2(k mod 2))/70).
    Keven Crick · kevencrick@icloud.com · 18 December 2026
    [verified] Lean 4.37.0, Init only. Run lean Erdos_644_59_70.lean
@@ -7,7 +13,6 @@
    come from skyvegetable666, github.com/skyvegetable666/erdos-644-11-over-13
    (revision 671f726). See Proof.md for the distinction and the proof guide.
 -/
-import Init
 
 -- ===== Core7.lean =====
 -- Pure Init. Lists represent finite sets. Repeated edges in local tests are harmless.
@@ -3980,3 +3985,2155 @@ theorem erdos644_bound_59_70 {α : Type} {k : Nat} (hk : 2 ≤ k)
 
 #print erdos644_bound_59_70
 #print axioms erdos644_bound_59_70
+
+-- ===== reference/Exchange.lean =====
+/- Erdős #644. Forbidden overlaps and the obstruction to small exchanges.
+   Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 5000000
+namespace Hyper.Pack7.Exchange
+variable {α : Type} [DecidableEq α]
+variable {H : List (List α)} {k t d : Nat} {A B C : List α}
+
+private theorem smallTriple (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (near : 5*k ≤ 6*t)
+    (a : A ∈ H) (b : B ∈ H) (c : C ∈ H) (g : Miss (cap A B) C)
+    (x : 2*(cap B C).length ≤ t) (_y : 2*(cap A C).length ≤ t)
+    (z : 2*(cap A B).length ≤ t)
+    (xy : (cap A C).length ≤ (cap B C).length)
+    (yz : (cap A B).length ≤ (cap A C).length)
+    (sum : (cap B C).length+(cap A C).length+(cap A B).length+t ≤ 2*k) :
+    k + 2*(cap A C).length ≥ 2*t ∧
+    (cap B C).length+(cap A C).length+2*k > (cap A B).length+3*t := by
+  have mid : k + 2*(cap A C).length ≥ 2*t := by
+    apply Classical.byContradiction
+    intro hn
+    obtain ⟨L,hL,le,cov⟩ := middle un loc a b c g xy yz
+    exact bad ⟨L,hL,by omega,cov⟩
+  refine ⟨mid,?_⟩
+  apply Classical.byContradiction
+  intro no
+  have av := avoid_of_not (fun h : Bound H t => bad (liftBound h))
+  apply no449 un (liftLocal loc) av a b c g
+  apply Stability.fit449 <;> omega
+
+theorem gap (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (near : 5*k ≤ 6*t) (lim : t ≤ k)
+    (a : A ∈ H) (b : B ∈ H) :
+    (cap A B).length + 2*t ≤ 2*k ∨ 2*t ≤ k + 2*(cap A B).length := by
+  apply Classical.byContradiction
+  intro no
+  have av := avoid_of_not (fun h : Bound H t => bad (liftBound h))
+  obtain ⟨da,la⟩ := un A a
+  obtain ⟨db,lb⟩ := un B b
+  let n := (t-(cap A B).length)/2
+  let m := t-(cap A B).length-n
+  have s := sizes A B
+  have w := sizes B A
+  have p := inclen da db
+  obtain ⟨C,c,miss⟩ := av (cap A B ++ (diff A B).take n ++ (diff B A).take m)
+    (by simp only [List.length_append,List.length_take]; unfold m n; omega)
+  have g : Miss (cap A B) C := fun i hi => miss i (by simp [hi])
+  have e : Miss ((diff A B).take n) C := fun i hi => miss i (by simp [hi])
+  have f : Miss ((diff B A).take m) C := fun i hi => miss i (by simp [hi])
+  have u := boundTrace (A:=diff A B) (List.filter_sublist.nodup da) (by unfold n; omega) e
+  have v := boundTrace (A:=diff B A) (List.filter_sublist.nodup db) (by unfold m n; omega) f
+  rw [eraseFirst g] at u
+  rw [eraseFirst (swap g)] at v
+  unfold m n at v
+  unfold n at u
+  have q := inclen da (un C c).1
+  have r := inclen db (un C c).1
+  have j := turn g
+  have l := turn j
+  by_cases h1 : (cap A B).length ≤ (cap A C).length
+  · by_cases h2 : (cap A C).length ≤ (cap B C).length
+    · have := smallTriple un loc bad near a b c g (by omega) (by omega) (by omega) h2 h1 (by omega)
+      omega
+    by_cases h3 : (cap A B).length ≤ (cap B C).length
+    · have := smallTriple un loc bad near b a c (swap g) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      omega
+    have := smallTriple un loc bad near b c a l (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    omega
+  by_cases h2 : (cap A B).length ≤ (cap B C).length
+  · have := smallTriple un loc bad near a c b (swap j) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    omega
+  by_cases h3 : (cap A C).length ≤ (cap B C).length
+  · have := smallTriple un loc bad near c a b j (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    omega
+  have := smallTriple un loc bad near c b a (swap l) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+  omega
+
+inductive Walk (H : List (List α)) (d : Nat) (B : List α) : List α → Prop where
+  | start (b : B ∈ H) : Walk H d B B
+  | step {D E : List α} (w : Walk H d B D) (h : E ∈ H)
+      (change : (diff E D).length ≤ d) : Walk H d B E
+
+theorem growth (a : A.Nodup) (_c : C.Nodup) :
+    (cap A C).length ≤ (cap A B).length + (diff C B).length := by
+  have l := sizes (cap A C) B
+  have dn : (cap A C).Nodup := List.filter_sublist.nodup a
+  have p : (cap (cap A C) B).length ≤ (cap A B).length := by
+    apply List.Nodup.length_le_of_subset (show (cap (cap A C) B).Nodup from List.filter_sublist.nodup dn)
+    intro i hi
+    simp only [inc] at *
+    exact ⟨hi.1.1,hi.2⟩
+  have q : (diff (cap A C) B).length ≤ (diff C B).length := by
+    apply List.Nodup.length_le_of_subset (show (diff (cap A C) B).Nodup from List.filter_sublist.nodup dn)
+    intro i hi
+    simp only [inc,indf] at hi ⊢
+    exact ⟨hi.1.2,hi.2⟩
+  omega
+
+theorem noCross (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (room : 5*k+2*d < 6*t) (lim : t ≤ k)
+    (a : A ∈ H) (walk : Walk H d B C)
+    (lo : (cap A B).length+2*t ≤ 2*k) : (cap A C).length+2*t ≤ 2*k := by
+  induction walk with
+  | start => exact lo
+  | @step D E _ he change ih =>
+    have p := growth (B:=D) (un A a).1 (un E he).1
+    have q := gap un loc bad (by omega) lim a he
+    omega
+
+theorem connected (un : Uniform H k) (loc : LocalSets H 7)
+    (room : 5*k+2*d < 6*t) (lim : t ≤ k)
+    (links : ∀ B ∈ H, ∀ A ∈ H, Walk H d B A) : TauLE H t := by
+  apply Classical.byContradiction
+  intro bad
+  have av := avoid_of_not (fun h : Bound H t => bad (liftBound h))
+  obtain ⟨A,a,_⟩ := av [] (by simp)
+  obtain ⟨da,la⟩ := un A a
+  obtain ⟨B,b,m⟩ := av (A.take t) (by simp;omega)
+  have v := boundTrace da (by omega) m
+  have g := noCross un loc bad room lim a (links B b A a) (by omega)
+  have l : A.length ≤ (cap A A).length :=
+    da.length_le_of_subset (fun _ h => inc.mpr ⟨h,h⟩)
+  omega
+#print axioms gap
+#print axioms noCross
+#print axioms connected
+end Hyper.Pack7.Exchange
+namespace Hyper.Pack7.Exchange
+variable {α : Type} [DecidableEq α] {H : List (List α)}
+variable {k t d : Nat} {C D R L M : List α}
+
+/-- If an avoiding response R misses few points of a target M, then
+    any label reachable in the low component has little mass on M. -/
+theorem trace (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (room : 5*k+2*d < 6*t) (lim : t ≤ k)
+    (r : R ∈ H) (path : Walk H d C D)
+    (low : (cap R C).length + 2*t ≤ 2*k)
+    (label : L ⊆ D) (nd : L.Nodup) :
+    (cap L M).length + 2*t ≤ 2*k + (diff M R).length := by
+  have cross := noCross un loc bad room lim r path low
+  have dn : (cap L M).Nodup := List.filter_sublist.nodup nd
+  have s := sizes (cap L M) R
+  have h : (cap (cap L M) R).length ≤ (cap R D).length := by
+    apply List.Nodup.length_le_of_subset (show (cap (cap L M) R).Nodup from List.filter_sublist.nodup dn)
+    intro i hi
+    simp only [inc] at hi ⊢
+    exact ⟨hi.2,label hi.1.1⟩
+  have u : (diff (cap L M) R).length ≤ (diff M R).length := by
+    apply List.Nodup.length_le_of_subset (show (diff (cap L M) R).Nodup from List.filter_sublist.nodup dn)
+    intro i hi
+    simp only [indf,inc] at hi ⊢
+    exact ⟨hi.1.2,hi.2⟩
+  omega
+
+/-- Direct obstruction for simultaneous movement of a whole sublabel.
+    The vertices of L may be realized by any reached edge D. -/
+theorem moved (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (room : 5*k+2*d < 6*t) (lim : t ≤ k)
+    (r : R ∈ H) (path : Walk H d C D)
+    (low : (cap R C).length + 2*t ≤ 2*k)
+    (label : L ⊆ D) (nd : L.Nodup) (goal : L ⊆ M) :
+    L.length + 2*t ≤ 2*k + (diff M R).length := by
+  have h := trace (M:=M) un loc bad room lim r path low label nd
+  have a : L.length ≤ (cap L M).length :=
+    nd.length_le_of_subset (fun _ m => inc.mpr ⟨m,goal m⟩)
+  omega
+#print axioms trace
+#print axioms moved
+end Hyper.Pack7.Exchange
+
+-- ===== proof/Pivot.lean =====
+/- Four-edge cover for a pivot change in Erdős 644.
+   Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 4000000
+namespace Hyper.Pivot
+open Extraction Hyper.CoverH
+variable {α : Type} [DecidableEq α] {H : List (List α)} {k t : Nat}
+variable {B E A W : List α}
+
+def hit (B _E A W : List α) (p : α) :=
+  p ∈ cap B A ∨ p ∈ diff (cap A W) B
+def R1 (B E A W : List α) (L F : α → Prop) (p : α) :=
+  L p ∨ hit B E A W p ∨ F p
+def R2 (B E A W : List α) (M G : α → Prop) (p : α) :=
+  M p ∨ p ∈ cap B A ∨ p ∈ diff (diff (cap A W) B) E ∨ G p
+def R4 (B E A : List α) (M : α → Prop) (p : α) :=
+  M p ∨ p ∈ diff (diff B E) A ∨ p ∈ cap E A
+
+theorem masks {p q : α} {L M F G : α → Prop}
+    (good : Miss (cap B E) A) (wy : Miss (cap B E) W)
+    (sp : ∀ i, i ∈ cap B E → L i ∨ M i)
+    (sq : ∀ i, i ∈ diff (diff E B) (cap A W) → F i ∨ G i)
+    (bh : p ∈ B ∨ q ∈ B) (ah : p ∈ A ∨ q ∈ A)
+    (eh : p ∈ E ∨ q ∈ E) (wh : p ∈ W ∨ q ∈ W) :
+    (R1 B E A W L F p ∧ R1 B E A W L F q) ∨
+    (R2 B E A W M G p ∧ R2 B E A W M G q) ∨
+    (R4 B E A M p ∧ R4 B E A M q) := by
+  have u := good p
+  have v := good q
+  have w := wy p
+  have z := wy q
+  have a := sp p
+  have b := sp q
+  have c := sq p
+  have d := sq q
+  clear good wy sp sq
+  simp only [R1,R2,R4,hit,inc,indf] at *
+  grind
+
+theorem card (en : E.Nodup) (an : A.Nodup) :
+    (diff (diff E B) (cap A W)).length + (diff (cap A W) B).length =
+    (diff E B).length + (diff (diff (cap A W) B) E).length := by
+  have s := sizes (diff E B) (cap A W)
+  have u := sizes (diff (cap A W) B) E
+  have a : (cap (diff E B) (cap A W)).Nodup :=
+    List.filter_sublist.nodup (List.filter_sublist.nodup en)
+  have e : (cap (diff E B) (cap A W)).length = (cap E (diff (cap A W) B)).length := by
+    apply Pack7.cardtrans a (List.filter_sublist.nodup en)
+    intro x
+    simp only [inc,indf]
+    grind
+  have d : (diff (cap A W) B).Nodup :=
+    List.filter_sublist.nodup (List.filter_sublist.nodup an)
+  rw [inclen d en] at u
+  omega
+
+theorem cover (un : Uniform H k) (loc : LocalSets H 7)
+    (hb : B ∈ H) (he : E ∈ H) (ha : A ∈ H) (hw : W ∈ H)
+    (good : Miss (cap B E) A) (wy : Miss (cap B E) W)
+    (base : k + (cap E A).length ≤ t + (cap B E).length + (cap B A).length)
+    (pay : (cap B A).length + (diff (cap A W) B).length ≤ t)
+    (total : k + (cap E A).length + (diff (cap A W) B).length ≤ 2*t)
+    (split : k + 2*(cap B A).length + 2*(diff (diff (cap A W) B) E).length ≤ 2*t) :
+    TauLE H t := by
+  apply Classical.byContradiction
+  intro neg
+  obtain ⟨bn,bl⟩ := un B hb
+  obtain ⟨en,el⟩ := un E he
+  obtain ⟨an,al⟩ := un A ha
+  have e := inclen bn en
+  have b := sizes B E
+  have c := sizes E B
+  have u := sizes (diff B E) A
+  rw [eraseFirst good] at u
+  have m := card (B:=B) (A:=A) (W:=W) en an
+  let l : Int := (cap B E).length
+  let a : Int := (cap B A).length
+  let v : Int := (cap E A).length
+  let q : Int := (diff (cap A W) B).length
+  let z : Int := (diff (diff (cap A W) B) E).length
+  let i := min (min l ((t:Int)-k+l+a-v)) ((t:Int)-a-z)
+  have i0 : 0 ≤ i := by unfold i l a v z; omega
+  have il : i ≤ l := by unfold i; omega
+  have eq : q + (diff (diff E B) (cap A W)).length = (k:Int)-l+z := by
+    unfold q l z; omega
+  have v1 : l-i+a+q ≤ t := by unfold i l a q v z; have := sizes (diff (cap A W) B) E; omega
+  have v4 : i+(diff (diff B E) A).length+v ≤ t := by unfold i l a v z; omega
+  have v2 : i+a+z ≤ t := by
+    have qz := sizes (diff (cap A W) B) E
+    unfold i l a z v
+    omega
+  obtain ⟨L,M,sL,sM,sp⟩ := (sizeOfList (cap B E)).two
+    (show 0 ≤ l-i by omega) i0 (by unfold l; omega)
+  obtain ⟨F,G,sF,sG,sq⟩ := (sizeOfList (diff (diff E B) (cap A W))).two
+    (show 0 ≤ (t:Int)-(l-i+a+q) by omega)
+    (show 0 ≤ (t:Int)-(i+a+z) by omega) (by unfold a z at *; omega)
+  have x1 : Small (R1 B E A W L F) t :=
+    (sL.add (((sizeOfList (cap B A)).add (sizeOfList (diff (cap A W) B))).add sF)).weaken
+      (by unfold a q; omega)
+  have x2 : Small (R2 B E A W M G) t :=
+    (sM.add ((sizeOfList (cap B A)).add ((sizeOfList (diff (diff (cap A W) B) E)).add sG))).weaken
+      (by unfold a z; omega)
+  have x4 : Small (R4 B E A M) t :=
+    (sM.add ((sizeOfList (diff (diff B E) A)).add (sizeOfList (cap E A)))).weaken
+      (by unfold v at v4; omega)
+  obtain ⟨P,hP,mP⟩ := Extraction.avoid neg x1
+  obtain ⟨R,hR,mR⟩ := Extraction.avoid neg x2
+  obtain ⟨S,hS,mS⟩ := Extraction.avoid neg x4
+  have f (X : List α) (h : X ∈ H) : Member H (fun p => p ∈ X) := ⟨X,h,fun _ => Iff.rfl⟩
+  obtain ⟨p,q',bh,eh,ah,wh,p1,p2,p4⟩ :=
+    Extraction.seven loc (f B hb) (f E he) (f A ha) (f W hw) hP hR hS
+  rcases masks good wy sp sq bh ah eh wh with ⟨h,r⟩ | ⟨h,r⟩ | ⟨h,r⟩
+  · exact p1.elim (mP p h) (mP q' r)
+  · exact p2.elim (mR p h) (mR q' r)
+  · exact p4.elim (mS p h) (mS q' r)
+#print axioms cover
+end Hyper.Pivot
+
+-- ===== proof/Cross.lean =====
+/- Cross-pivot exclusion with selective exterior deletion.
+   Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 5000000
+set_option maxRecDepth 5000
+namespace Hyper.Pivot
+open Select Pack7 Round11
+variable {α : Type} [DecidableEq α] {H : List (List α)} {k t s : Nat}
+variable {B C E A G W : List α}
+
+def out (A B C E : List α) := diff (diff (diff A B) E) C
+
+theorem mark (av : Avoid H t) (cn : C.Nodup) (an : A.Nodup)
+    (cnt : (cap E B).length + (U C B E).length + s +
+      (cap (cap C E) G).length + (cap (cap C E) A).length ≤ t)
+    (room : t ≤ (cap E B).length + (U C B E).length + (cap C B).length) :
+    ∃ W ∈ H, Miss (cap E B) W ∧ Miss (U C B E) W ∧ Miss (cap (cap C E) G) W ∧
+      Miss (cap (cap C E) A) W ∧
+      (cap (out A B C E) W).length ≤ (out A B C E).length - s ∧
+      (cap (cap C B) W).length + (cap (cap C E) W).length + t ≤
+      (cap E B).length + (U C B E).length + (cap C B).length + (cap C E).length + s := by
+  let K := cap (cap C E) (G ++ A)
+  have kn : K.Nodup := nd (nd cn)
+  have ks : K ⊆ cap (cap C E) G ++ cap (cap C E) A := by
+    intro i hi
+    simp only [K,inc,List.mem_append] at *
+    grind
+  have kl := kn.length_le_of_subset ks
+  rw [List.length_append] at kl
+  let n := t - ((cap E B).length + (U C B E).length + s + K.length)
+  have nn : n ≤ (cap C B).length := by unfold n; omega
+  obtain ⟨W,hw,m⟩ := av (cap E B ++ U C B E ++ (out A B C E).take s ++ K ++ (cap C B).take n)
+    (by simp only [List.length_append,List.length_take]; unfold n; omega)
+  have mk : Miss K W := fun i hi => m i (by simp [hi])
+  have ms : Miss ((out A B C E).take (min s (out A B C E).length)) W := by
+    intro i hi
+    have sub : i ∈ (out A B C E).take s := by
+      rw [← List.take_take, List.take_length] at hi
+      exact hi
+    exact m i (by simp [sub])
+  have on' : (out A B C E).Nodup :=
+    List.filter_sublist.nodup (List.filter_sublist.nodup (List.filter_sublist.nodup an))
+  have r := boundTrace on' (Nat.min_le_right _ _) ms
+  refine ⟨W,hw,fun i hi => m i (by simp [hi]),fun i hi => m i (by simp [hi]),?_,?_,by omega,?_⟩
+  · intro i hi
+    apply mk i
+    simp only [K,inc,List.mem_append] at *
+    grind
+  · intro i hi
+    apply mk i
+    simp only [K,inc,List.mem_append] at *
+    grind
+  · have mx : Miss ((cap C B).take n) W := fun i hi => m i (by simp [hi])
+    have ax := boundTrace (nd cn) nn mx
+    have sz : K ⊆ diff (cap C E) W := fun i hi => indf.mpr ⟨(inc.mp hi).1,mk i hi⟩
+    have kz := kn.length_le_of_subset sz
+    have zz := sizes (cap C E) W
+    unfold n at ax
+    omega
+
+theorem overlap (an : A.Nodup) (wu : Miss (U C B E) W)
+    (wa : Miss (cap (cap C E) A) W) :
+    (diff (diff (cap A W) B) E).length ≤ (cap (out A B C E) W).length ∧
+    (diff (cap A W) B).length ≤ (cap (V E B C) W).length + (cap (out A B C E) W).length := by
+  have dn : (diff (cap A W) B).Nodup := List.filter_sublist.nodup (nd an)
+  constructor
+  · have nn : (diff (diff (cap A W) B) E).Nodup := List.filter_sublist.nodup dn
+    apply nn.length_le_of_subset
+    intro i hi
+    have h := wu i
+    simp only [U,out,inc,indf] at hi h ⊢
+    grind
+  · rw [← List.length_append]
+    apply dn.length_le_of_subset
+    intro i hi
+    have h := wu i
+    have a := wa i
+    simp only [U,V,out,inc,indf,List.mem_append] at hi h a ⊢
+    grind
+
+theorem capV (un : Uniform H k) (loc : LocalSets H 7) (bad : ¬TauLE H t)
+    (hb : B ∈ H) (hc : C ∈ H) (he : E ∈ H) (hg : G ∈ H) (hw : W ∈ H)
+    (good : Miss (cap C E) B) (gx : Miss (cap C B) G) (gd : Miss (D B C E) G)
+    (cg : (cap E B).length ≤ (cap C G).length)
+    (wy : Miss (cap E B) W) (wu : Miss (U C B E) W) (wg : Miss (cap (cap C E) G) W)
+    (l : (cap C B).length + (V E B C).length + (cap (cap C E) G).length ≤ t)
+    (r : (cap (cap C B) W).length + (cap (cap E B) G).length +
+      (cap (cap C E) G).length + (cap (cap C E) W).length ≤ t) :
+    (cap (V E B C) W).length + 4*t + 2*(cap E B).length ≤
+      4*k + (cap C B).length + 2*(cap (cap C E) G).length := by
+  have av := avoid_of_not (fun b : Bound H t => bad (liftBound b))
+  have w := unionBound un loc he hb hw wy bad
+  obtain ⟨bw,_,ew⟩ := traceH (F:=[]) un hb hc he hw good wy wu
+  have bd : (cap B W).length = (cap (cap C B) W).length + (cap (D B C E) W).length := by
+    have clearF : ∀ l : List α, l.filter (fun _ => false) = [] := by intro l; induction l <;> simp_all only [List.filter_cons_of_neg, List.filter_nil, Bool.false_eq_true, not_false_eq_true]
+    simpa [cap,diff,clearF] using bw
+  have tr := tracePair (un B hb).1 (un C hc).1 (un E he).1 (un G hg).1 gx
+  have gl := (un G hg).2
+  have vg := sizes (V E B C) G
+  apply Classical.byContradiction
+  intro h
+  exact fiveG loc av hb hc he hg hw good gx gd wy wu wg (by omega) r (by omega)
+
+/-- Deleting s exterior points can leave a residue of size at most d. -/
+theorem switch {d : Nat}
+    (un : Uniform H k) (loc : LocalSets H 7)
+    (hb : B ∈ H) (hc : C ∈ H) (he : E ∈ H) (hg : G ∈ H) (ha : A ∈ H)
+    (good : Miss (cap C E) B) (gx : Miss (cap C B) G) (gd : Miss (D B C E) G)
+    (ay : Miss (cap B E) A) (cg : (cap E B).length ≤ (cap C G).length)
+    (leak : (out A B C E).length ≤ s+d)
+    (cnt : (cap E B).length + (U C B E).length + s +
+      (cap (cap C E) G).length + (cap (cap C E) A).length ≤ t)
+    (room : t ≤ (cap E B).length + (U C B E).length + (cap C B).length)
+    (left : (cap C B).length + (V E B C).length + (cap (cap C E) G).length ≤ t)
+    (right : (cap E B).length + k + s + (cap (cap E B) G).length +
+      (cap (cap C E) G).length ≤ 2*t)
+    (base : k + (cap E A).length ≤ t + (cap B E).length + (cap B A).length)
+    (pay : (cap B A).length + (V E B C).length + d ≤ t)
+    (total : 5*k + (cap E A).length + d + (cap C B).length +
+      2*(cap (cap C E) G).length ≤ 6*t + 2*(cap E B).length)
+    (split : k + 2*(cap B A).length + 2*d ≤ 2*t) : TauLE H t := by
+  apply Classical.byContradiction
+  intro bad
+  have av := avoid_of_not (fun b : Bound H t => bad (liftBound b))
+  obtain ⟨cn,cl⟩ := un C hc
+  have an := (un A ha).1
+  obtain ⟨W,hw,wy,wu,wg,wa,wr,cut⟩ := mark av cn an cnt room
+  have len := (basic (un B hb).1 cn (un E he).1 good).2.1
+  have v := capV un loc bad hb hc he hg hw good gx gd cg wy wu wg left (by omega)
+  obtain ⟨z,q⟩ := overlap an wu wa
+  have vm := sizes (V E B C) W
+  have yw : Miss (cap B E) W := fun i hi => wy i (inc.mpr (inc.mp hi).symm)
+  exact bad <| cover un loc hb he ha hw ay yw base (by omega) (by omega) (by omega)
+
+#print axioms switch
+end Hyper.Pivot
+
+-- ===== proof/Glue.lean =====
+/- Two-direction contact constraints. Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 5000000
+namespace Hyper.Switch13
+open Pivot Pack7 Select
+variable {α : Type} [DecidableEq α] {H : List (List α)} {k t x y z : Nat}
+variable {B C E A G : List α}
+
+theorem measure (bn : B.Nodup) (cn : C.Nodup) (en : E.Nodup) (an : A.Nodup)
+    (ay : Miss (cap E B) A) :
+    (out A B C E).length + (cap B A).length + (cap E A).length +
+      (cap (U C B E) A).length = A.length := by
+  have h1 := sizes A B
+  have h2 := sizes (diff A B) E
+  have h3 := sizes (diff (diff A B) E) C
+  have p : (cap (diff A B) E).length = (cap E A).length := by
+    apply cardtrans (nd (List.filter_sublist.nodup an)) (nd en)
+    intro v
+    have := ay v
+    simp only [inc] at this ⊢
+    grind
+  have q : (cap (diff (diff A B) E) C).length = (cap (U C B E) A).length := by
+    apply cardtrans (nd (List.filter_sublist.nodup (List.filter_sublist.nodup an)))
+      (nd (List.filter_sublist.nodup (List.filter_sublist.nodup cn)))
+    intro v
+    simp only [inc]
+    grind
+  have p1 := inclen an bn
+  unfold out
+  omega
+
+theorem revZ (cn : C.Nodup) (en : E.Nodup) (L : List α) :
+    (cap (cap C E) L).length = (cap (cap E C) L).length := by
+  apply cardtrans (nd (nd cn)) (nd (nd en))
+  intro v
+  simp only [inc]
+  grind
+
+def OK (k t x y z g G h m n a w : Int) : Prop :=
+    let b0 := 4*k-4*t-2*x+y+2*g
+    let r := max 0 (k-n-m-a-w)
+    t ≤ x+(k-y-z)+y ∧ 0 ≤ w ∧ x+(k-y-z)+g+G+w ≤ t ∧
+    x+k-t+h+g+w ≤ t ∧ y+(k-x-z)+g ≤ t ∧
+    k+n ≤ t+x+m ∧ m+(k-x-z)+r ≤ t ∧ k+n+b0+r ≤ 2*t ∧
+    k+2*m+2*r ≤ 2*t
+
+theorem run {g j a w : Int} (un : Uniform H k) (loc : LocalSets H 7)
+    (hb : B ∈ H) (hc : C ∈ H) (he : E ∈ H) (hg : G ∈ H) (ha : A ∈ H)
+    (good : Miss (cap C E) B) (gx : Miss (cap C B) G) (gd : Miss (D B C E) G)
+    (ay : Miss (cap E B) A) (cg : x ≤ (cap C G).length)
+    (xEq : (cap E B).length = x) (yEq : (cap C B).length = y) (zEq : (cap C E).length = z)
+    (gz : ((cap (cap C E) G).length : Int) ≤ g)
+    (az : ((cap (cap E C) A).length : Int) ≤ j)
+    (low : a ≤ ((cap (U C B E) A).length : Int))
+    (ok : OK k t x y z g j (cap B G).length (cap B A).length (cap E A).length a w) :
+    TauLE H t := by
+  obtain ⟨bn,bl⟩ := un B hb
+  obtain ⟨cn,cl⟩ := un C hc
+  obtain ⟨en,el⟩ := un E he
+  obtain ⟨an,al⟩ := un A ha
+  obtain ⟨_,lu,lv⟩ := basic bn cn en good
+  have r1 := measure bn cn en an ay
+  have r2 := revZ cn en A
+  have r3 := inclen bn en
+  have r4 := sizes (cap E B) G
+  have r5 := trace bn en gx
+  let d := max 0 ((k:Int)-(cap E A).length-(cap B A).length-a-w)
+  unfold OK at ok
+  dsimp only at ok
+  obtain ⟨o1,o2,o3,o4,o5,o6,o7,o8,o9⟩ := ok
+  have d0 : 0 ≤ d := by unfold d; omega
+  have d7 : (cap B A).length + ((k:Int)-x-z) + d ≤ t := o7
+  have d8 : (k:Int)+(cap E A).length+(4*(k:Int)-4*t-2*x+y+2*g)+d ≤ 2*(t:Int) := o8
+  have d9 : (k:Int)+2*(cap B A).length+2*d ≤ 2*(t:Int) := o9
+  clear o7 o8 o9
+  apply Pivot.switch (s:=w.toNat) (d:=d.toNat) un loc hb hc he hg ha good gx gd (swap ay)
+  · omega
+  · unfold d; omega
+  all_goals omega
+
+#print axioms run
+end Hyper.Switch13
+
+-- ===== proof/Front.lean =====
+/- Keven Crick · kevencrick@icloud.com
+   [verified] Integer routing for the unrestricted seven-edge problem.
+-/
+set_option maxHeartbeats 4000000
+namespace Front
+open Stability
+variable {k t x y z g r f : Int}
+
+structure Base (k t x y z : Int) : Prop where
+  big : 3 ≤ k
+  near : 16*k ≤ 19*t
+  lim : t ≤ k
+  xy : x ≥ y
+  yz : y ≥ z
+  nz : z ≥ 0
+  lex : 2*x+y ≤ 2*k-t+1
+  lo : 2*y ≥ 2*t-k
+  up : z ≤ x+y-3*t+2*k-1
+  bot : z ≥ x-k+t ∨ z ≥ 5*t-4*k+x-y+1
+  deficit : 2 ≤ 11*k-13*t
+
+theorem base (H : Inputs k t x y z) (near : 16*k ≤ 19*t) : Base k t x y z :=
+  ⟨H.big,near,H.limit,H.xy,H.yz,H.nz,H.lex,lowerY H,(constraints H).1,
+   (constraints H).2,(profile H).1⟩
+
+-- g and f are allowances on Z, r is the number to exclude in Y at the second query.
+structure Choice (k t x y z g r f : Int) : Prop where
+  first : g = max 0 (k-t+z-x+1)
+  reserve : r = max (k-x-y+1) (3*k-3*t-z+g-1)
+  second : f = max 0 (y+z+r-t)
+
+theorem existChoice (k t x y z : Int) : ∃ g r f, Choice k t x y z g r f :=
+  ⟨_,_,_,rfl,rfl,rfl⟩
+
+theorem guards (h : Base k t x y z) (c : Choice k t x y z g r f) :
+    1 ≤ x ∧ 0 ≤ k-x-y ∧ 0 ≤ k-y-z ∧ 0 ≤ k-x-z ∧
+    0 ≤ g ∧ 0 ≤ f ∧ g+f ≤ z ∧ 0 ≤ r ∧ r ≤ x ∧
+    k-x+1+z-g ≤ t ∧ y+r+z-f ≤ t ∧ x-r+(k-x-y) < x ∧
+    k-y-z+f ≤ 2*t-k ∧ k-z+f+x-1 ≤ 5*t-3*k ∧ g ≤ f ∧
+    y+(k-x-z)+g ≤ t ∧ x+(k-y-z)+g+f ≤ t := by
+  rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_⟩
+  rcases c with ⟨_,_,_⟩
+  omega
+
+theorem short {p q : Int} (h : Base k t x y z) (c : Choice k t x y z g r f)
+    (hx : x ≤ p) (hp : p ≤ k-y-z+f) (hq : q < x) (hq0 : 0 ≤ q)
+    (fail : ¬ Fits449 k t p y q) :
+    q ≤ p+y-3*t+2*k-1 := by
+  have gd := guards h c
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,j1,j2,_⟩ := gd
+  have := h.lo
+  have := h.xy
+  have := h.big
+  have := h.near
+  apply Classical.byContradiction
+  intro hn
+  by_cases a : y ≥ q
+  · apply fail
+    apply fit449 <;> omega
+  · apply fail
+    apply mirror449
+    apply fit449 <;> omega
+
+theorem auxBound (h : Base k t x y z) (c : Choice k t x y z g r f) (g0 : g ≠ 0) :
+    4*k-5*t+x-z+2*f-1 ≤ 0 ∧ y+f+(k-x-z) ≤ t ∧ 3*k-3*t+f-1 ≤ t := by
+  rcases h with ⟨_,_,_,_,_,_,_,_,_,_,_⟩
+  rcases c with ⟨aa,bb,cc⟩
+  have ga : g = k-t+z-x+1 := by omega
+  have fa : f = g ∨ f = y+z+4*k-5*t-x := by omega
+  have weak : y+z+4*k-5*t-x ≤ f := by omega
+  clear aa bb cc
+  rcases fa with h|h <;> omega
+
+variable {q i j o h a b c d e : Int}
+
+structure Hard (k t x y z g r f q i j o h : Int) : Prop where
+  B : Base k t x y z
+  C : Choice k t x y z g r f
+  gn : g ≠ 0
+  fi : j ≤ f
+  j0 : 0 ≤ j
+  oh : o ≤ k-x-z
+  qo : q+o+x ≤ k
+  qf : q ≤ 3*k-3*t-z+j-1
+  hg : h ≤ 3*k-3*t-z+g-1
+  five : 2*t < x+y+(k-x-z)+(k-y-z)+2*g+j+q-i
+  four : 3*t < 2*k+i+2*j+o
+
+theorem shape (H : Hard k t x y z g r f q i j o h) :
+    g=k-t+z-x+1 ∧ f=y+z+4*k-5*t-x := by
+  rcases H with ⟨⟨_,_,_,_,_,_,_,_,_,_,_⟩,⟨aa,bb,cc⟩,_,_,_,_,_,_,_,_,_⟩
+  have ga : g = k-t+z-x+1 := by omega
+  have fa : f = g ∨ f = y+z+4*k-5*t-x := by omega
+  have weak : y+z+4*k-5*t-x ≤ f := by omega
+  clear aa bb cc
+  refine ⟨ga,?_⟩
+  apply Classical.byContradiction
+  intro n2
+  have fg := fa.resolve_right n2
+  have fl : y+z+4*k-5*t-x < f := by omega
+  have hi : q-i ≤ 3*k-3*t-x+2*f-1 := by omega
+  have h0 : 5*k-5*t-2*z+2*g+3*f-x-1 ≤ 0 := by omega
+  omega
+
+
+theorem front (H : Hard k t x y z g r f q i j o h) :
+    19*k-22*t+3*z+3*y-6*x ≥ 0 := by
+  obtain ⟨ga,fa⟩ := shape H
+  rcases H with ⟨_,_,_,_,_,_,_,_,_,_,_⟩
+  omega
+
+#print axioms base
+#print axioms guards
+#print axioms short
+#print axioms auxBound
+#print axioms shape
+#print axioms front
+end Front
+
+-- ===== proof/Forward.lean =====
+/- Keven Crick · kevencrick@icloud.com
+   [verified] Selection of the two actual response edges and final covers.
+-/
+set_option maxHeartbeats 4000000
+namespace Hyper.Fwd
+open Select Pack7
+variable {α : Type} [DecidableEq α]
+variable {k t : Nat} {B C E F G : List α} {H : List (List α)}
+variable {x y z : Nat} {g r f : Int}
+
+theorem forced (un : Uniform H k) (loc : LocalSets H 7) (av : Avoid H t)
+    (hb : B ∈ H) (hc : C ∈ H) (hf : F ∈ H)
+    (yEq : (cap C B).length = y)
+    (early : Early H x y) (base : Front.Base k t x y z)
+    (cc : Front.Choice k t x y z g r f)
+    (miss : Miss (cap C B) F)
+    (hp : ((cap C F).length : Int) ≤ (k:Int)-y-z+f) (hq : (cap B F).length < x) :
+    x ≤ (cap C F).length ∧
+    ((cap B F).length : Int) ≤ ((cap C F).length : Int)+y-3*t+2*k-1 := by
+  have bc := inclen (un B hb).1 (un C hc).1
+  have hx := early B hb C hc F hf (swap miss) (.inl (by omega)) hq
+  have ne := no449 un (liftLocal loc) av hb hf hc (swap (turn (swap miss)))
+  rw [bc, yEq, inclen (un F hf).1 (un C hc).1] at ne
+  exact ⟨hx,Front.short base cc (by omega) hp (by omega) (by omega) ne⟩
+
+theorem twoRefined (un : Uniform H k) (loc : LocalSets H 7) (av : Avoid H t)
+    (hb : B ∈ H) (hc : C ∈ H) (he : E ∈ H)
+    (good : Miss (cap C E) B)
+    (xEq : (cap E B).length = x) (yEq : (cap C B).length = y) (zEq : (cap C E).length = z)
+    (early : Early H x y) (base : Front.Base k t x y z)
+    (cc : Front.Choice k t x y z g r f) :
+    ∃ G ∈ H, ∃ F ∈ H, Miss (cap C B) G ∧ Miss (D B C E) G ∧
+    ((cap (cap C E) G).length : Int) ≤ g ∧ Miss (cap C B) F ∧
+    Miss (cap (cap E B) G) F ∧ Miss (cap (cap C E) G) F ∧
+    ((cap (cap C E) F).length : Int) ≤ f ∧ (cap B F).length < x ∧
+    ((cap (cap C E) F).length : Int) ≤
+        max 0 ((y:Int)+z+max ((k:Int)-x-y+1) ((cap B G).length : Int)-t) ∧
+    (cap B G).length < x := by
+  obtain ⟨bn,bl⟩ := un B hb
+  obtain ⟨cn,cl⟩ := un C hc
+  obtain ⟨en,el⟩ := un E he
+  obtain ⟨ld,lu,lv⟩ := basic bn cn en good
+  obtain ⟨hx,hd,h0,h1,ng,nf,gf,nr,rx,cg,cf,weak,h2,h3,gf',h4,h5⟩ := Front.guards base cc
+  clear h0 h1 h2 h3 h4 h5 el lv hd
+  have cost : (cap C B).length + (D B C E).length + ((cap E B).length - (x-1)) +
+      ((cap C E).length - g.toNat) ≤ t := by omega
+  obtain ⟨G,hg,gx,gd,gy,gz⟩ := chooseG av (nd en) (nd cn) cost
+  clear cost cg
+  have ⟨ag,bg,ex⟩ := tracePair bn cn en (un G hg).1 gx
+  clear ex
+  have d0 := disjoint gd
+  have ug := sizes (U C B E) G
+  have capg : ((cap C G).length : Int) ≤ (k:Int)-y-z+g := by omega
+  have ⟨_,ql⟩ := forced un loc av hb hc hg yEq early base cc gx (by omega) (by omega)
+  clear ug bg cl lu gf'
+  have rr := cc.reserve
+  have r1 : 3*(k:Int)-3*t-z+g-1 ≤ r := by rw [rr]; exact Int.le_max_right _ _
+  have qg : (cap B G).length < x := by omega
+  let r' := max ((k:Int)-x-y+1) ((cap B G).length : Int)
+  let f' := max 0 ((y:Int)+z+r'-t)
+  have rd : (k:Int)-x-y+1 ≤ r' := Int.le_max_left _ _
+  have rq : ((cap B G).length:Int) ≤ r' := Int.le_max_right _ _
+  have rl : r' ≤ r := by unfold r'; omega
+  have fl : f' ≤ f := by have := cc.second; unfold f'; omega
+  have f1 : (y:Int)+z+r'-t ≤ f' := Int.le_max_right _ _
+  have f0 : 0 ≤ f' := Int.le_max_left _ _
+  clear rr capg ql r1 gy
+  have yroom : (cap (cap E B) G).length + ((x:Int)-r').toNat ≤ (cap E B).length := by omega
+  clear d0 ag
+  have zroom : (cap (cap C E) G).length + f'.toNat ≤ (cap C E).length := by omega
+  have cost' : (cap C B).length + ((cap E B).length - ((x:Int)-r').toNat) +
+      ((cap C E).length - f'.toNat) ≤ t := by omega
+  obtain ⟨F,hf,fx,fy,fz,af,bf⟩ := chooseF av (nd en) (nd cn) yroom zroom cost'
+  clear cost' zroom yroom cf gf nr
+  have df := sizes (D B C E) F
+  have q := trace bn en fx
+  have j : ((cap (cap C E) F).length : Int) ≤ f' := by omega
+  exact ⟨G,hg,F,hf,gx,gd,by omega,fx,fy,fz,by omega,by omega,j,qg⟩
+
+#print axioms twoRefined
+
+theorem close (un : Uniform H k) (loc : LocalSets H 7) (av : Avoid H t)
+    (hb : B ∈ H) (hc : C ∈ H) (he : E ∈ H)
+    (good : Miss (cap C E) B)
+    (xEq : (cap E B).length = x) (yEq : (cap C B).length = y) (zEq : (cap C E).length = z)
+    (early : Early H x y) (base : Front.Base k t x y z)
+    (cc : Front.Choice k t x y z g r f) (bad : ¬TauLE H t) :
+    ∃ G ∈ H, Miss (cap C B) G ∧ Miss (D B C E) G ∧
+    ((cap (cap C E) G).length : Int) ≤ g ∧ x ≤ (cap C G).length ∧
+    ((cap B G).length : Int) ≤ 4*(k:Int)-4*t-x ∧ 0 ≤ (k:Int)-t+z-x ∧
+    19*(k:Int)-22*t+3*z+3*y-6*x ≥ 0 := by
+  obtain ⟨G,hg,F,hf,gx,gd,gz,fx,fy,fz,jf,qx,extraRule,qh⟩ :=
+    twoRefined un loc av hb hc he good xEq yEq zEq early base cc
+  clear extraRule
+  obtain ⟨bn,bl⟩ := un B hb
+  obtain ⟨cn,cl⟩ := un C hc
+  obtain ⟨en,el⟩ := un E he
+  obtain ⟨fn,fl⟩ := un F hf
+  obtain ⟨ld,lu,lv⟩ := basic bn cn en good
+  obtain ⟨i1,i2,i3⟩ := tracePair bn cn en fn fx
+  have df := sizes (D B C E) F
+  have uf := sizes (U C B E) F
+  have vf := sizes (V E B C) F
+  have capf : ((cap C F).length : Int) ≤ (k:Int)-y-z+((cap (cap C E) F).length : Int) := by omega
+  obtain ⟨xp,qs⟩ := forced un loc av hb hc hf yEq early base cc fx (by omega) qx
+  have ov : ((cap (V E B C) F).length : Int) ≤ (k:Int)-x-z := by omega
+
+  have ug := sizes (U C B E) G
+  have gt := (tracePair bn cn en (un G hg).1 gx).2.1
+  have capg : ((cap C G).length : Int) ≤ (k:Int)-y-z+g := by omega
+  have gf := (Front.guards base cc).2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  obtain ⟨cg,hs⟩ := forced un loc av hb hc hg yEq early base cc gx (by omega) qh
+  have shq : ((cap B F).length : Int) ≤ 3*(k:Int)-3*t-z+(cap (cap C E) F).length-1 := by omega
+  have shb : ((cap B G).length : Int) ≤ 3*(k:Int)-3*t-z+g-1 := by omega
+  have capfv : ((cap B F).length : Int)+(cap (V E B C) F).length+x ≤ k := by omega
+  clear uf vf ug gt i2 i3 capf capg qh xp qs hs
+  have lft := (Front.guards base cc).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  have rht := (Front.guards base cc).2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  have ng := (Front.guards base cc).2.2.2.2.1
+  obtain ⟨b0,c0,e0,f0,g0⟩ := selectedMembers hb hc he hf hg
+  obtain ⟨v5,v4,miss⟩ := selectedValid good fx gx gd fy fz
+  obtain ⟨X,Y,Z,U0,_,O,J,GZ,Q,N,D0⟩ := selectedSmall B C E F G
+  have h5 : ¬(g=0 ∨ (x:Int)+y+(k-x-z:Int)+(k-y-z:Int)+2*g+(cap (cap C E) F).length+
+        (cap B F).length-(cap (cap E B) F).length ≤ 2*(t:Int)) := by
+    intro hh
+    apply bad
+    exact Extraction.five (s:=cells B C E F G) loc b0 c0 e0 f0 g0 v5 miss
+      X Y O U0 J (GZ.weaken gz) D0 (by omega) (by omega) (by omega)
+  have g0' : g ≠ 0 := fun hg0 => h5 (.inl hg0)
+  have h5' := Int.lt_of_not_ge (fun hn => h5 (.inr hn))
+  clear h5
+  have ⟨e1,e3,e4⟩ := Front.auxBound base cc g0'
+  have h4 : (3:Int)*t < 2*(k:Int)+(cap (cap E B) F).length+2*(cap (cap C E) F).length+
+      (cap (V E B C) F).length := by
+    apply Int.lt_of_not_ge
+    intro hh
+    have yl : (0:Int) ≤ y := by omega
+    obtain ⟨a,ha,ay,l1,l2,l3,tot⟩ := Route.simple (q:=(cap B F).length)
+      (i:=(cap (cap E B) F).length) (j:=(cap (cap C E) F).length)
+      yl ng (by omega) jf rht e3 ov (by omega) (by omega) hh
+    apply bad
+    exact Extraction.four (s:=cells B C E F G) loc b0 c0 e0 f0 v4
+      X Y Z U0 O J Q N ha (by omega) (by omega) (by omega) (by omega) (by omega)
+
+  have hard : Front.Hard k t x y z g r f (cap B F).length (cap (cap E B) F).length
+      (cap (cap C E) F).length (cap (V E B C) F).length (cap B G).length :=
+    ⟨base, cc, g0', jf, by omega, ov, capfv, shq, shb, h5', h4⟩
+  have gg := (Front.shape hard).1
+  exact ⟨G,hg,gx,gd,gz,cg,by omega,by omega,Front.front hard⟩
+
+#print axioms close
+end Hyper.Fwd
+
+-- ===== proof/Reverse.lean =====
+/- Keven Crick · kevencrick@icloud.com
+   [verified] Two reverse responses under the weaker contact rule.
+-/
+set_option maxHeartbeats 4000000
+namespace Hyper.Back
+open Stability
+section
+variable {k t x y z g r f : Int}
+structure Base (k t x y z : Int) : Prop where
+  big : 3 ≤ k
+  near : 16*k ≤ 19*t
+  lim : 70*t ≤ 59*k+1
+  xy : x ≤ y
+  mid : 2*x ≥ 2*t-k
+  lex : 2*y+x ≤ 2*k-t+1
+  top : z ≤ x+y+2*k-3*t-1
+  gl : 0 ≤ k-t+z-y
+  forward : 19*k-22*t+3*z+3*x-6*y ≥ -10
+
+theorem guards (h : Base k t x y z) (c : R11.Choice k t x y z g r f) :
+    1 ≤ x ∧ 0 ≤ k-x-y ∧ 0 ≤ k-y-z ∧ 0 ≤ k-x-z ∧
+    0 ≤ g ∧ 0 ≤ f ∧ g+f ≤ z ∧ 0 ≤ r ∧ r ≤ x ∧
+    k-x+1+z-g ≤ t ∧ y+r+z-f ≤ t ∧ x-r+(k-x-y) < x ∧
+    k-y-z+f ≤ 2*t-k ∧ k-z+f+x-1 ≤ 5*t-3*k ∧ g ≤ f ∧
+    y+(k-x-z)+g ≤ t ∧ x+(k-y-z)+g+f ≤ t := by
+  rcases h with ⟨_,_,_,_,_,_,_,_,_⟩
+  rcases c with ⟨_,_,_⟩
+  omega
+
+theorem short {p q : Int} (h : Base k t x y z) (c : R11.Choice k t x y z g r f)
+    (hx : x ≤ p) (hp : p ≤ k-y-z+f) (hq : q < x) (hq0 : 0 ≤ q)
+    (fail : ¬ Fits449 k t p y q) (fail2 : ¬ Fits449 k t y p q) :
+    q ≤ p+y-3*t+2*k-1 := by
+  have gd := guards h c
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,j1,j2,_⟩ := gd
+  have hmid := h.mid
+  have hxy := h.xy
+  have hbig := h.big
+  have hnt := h.near
+  have hlex := h.lex
+  apply Classical.byContradiction
+  intro hn
+  by_cases a : p ≥ y
+  · apply fail
+    apply fit449 <;> omega
+  · apply fail2
+    apply fit449 <;> omega
+end
+
+open Select Pack7
+variable {α : Type} [DecidableEq α]
+variable {k t : Nat} {B C E F G : List α} {H : List (List α)}
+variable {x y z : Nat} {g r f : Int}
+
+def Weak (H : List (List α)) (x y : Nat) : Prop :=
+  ∀ A ∈ H, ∀ B ∈ H, ∀ C ∈ H, Miss (cap A B) C →
+    (cap A B).length = y → (cap A C).length < x → x ≤ (cap B C).length
+
+theorem forced (un : Uniform H k) (loc : LocalSets H 7) (av : Avoid H t)
+    (hb : B ∈ H) (hc : C ∈ H) (hf : F ∈ H)
+    (yEq : (cap C B).length = y)
+    (early : Weak H x y) (base : Base k t x y z)
+    (cc : R11.Choice k t x y z g r f)
+    (miss : Miss (cap C B) F)
+    (hp : ((cap C F).length : Int) ≤ (k:Int)-y-z+f) (hq : (cap B F).length < x) :
+    x ≤ (cap C F).length ∧
+    ((cap B F).length : Int) ≤ ((cap C F).length : Int)+y-3*t+2*k-1 := by
+  have bc := inclen (un B hb).1 (un C hc).1
+  have hx := early B hb C hc F hf (swap miss) (by omega) hq
+  have ne := no449 un (liftLocal loc) av hb hf hc (swap (turn (swap miss)))
+  rw [bc, yEq, inclen (un F hf).1 (un C hc).1] at ne
+  have ne2 := no449 un (liftLocal loc) av hf hb hc (turn (swap miss))
+  rw [bc, yEq, inclen (un F hf).1 (un C hc).1, inclen (un F hf).1 (un B hb).1] at ne2
+  exact ⟨hx,short base cc (by omega) hp (by omega) (by omega) ne ne2⟩
+
+theorem twoRefined (un : Uniform H k) (loc : LocalSets H 7) (av : Avoid H t)
+    (hb : B ∈ H) (hc : C ∈ H) (he : E ∈ H)
+    (good : Miss (cap C E) B)
+    (xEq : (cap E B).length = x) (yEq : (cap C B).length = y) (zEq : (cap C E).length = z)
+    (early : Weak H x y) (base : Base k t x y z)
+    (cc : R11.Choice k t x y z g r f) :
+    ∃ G ∈ H, ∃ F ∈ H, Miss (cap C B) G ∧ Miss (D B C E) G ∧
+    ((cap (cap C E) G).length : Int) ≤ g ∧ Miss (cap C B) F ∧
+    Miss (cap (cap E B) G) F ∧ Miss (cap (cap C E) G) F ∧
+    ((cap (cap C E) F).length : Int) ≤ f ∧ (cap B F).length < x ∧
+    ((cap (cap C E) F).length : Int) ≤
+        max 0 ((y:Int)+z+max ((k:Int)-x-y+1) ((cap B G).length : Int)-t) ∧
+    (cap B G).length < x := by
+  obtain ⟨bn,bl⟩ := un B hb
+  obtain ⟨cn,cl⟩ := un C hc
+  obtain ⟨en,el⟩ := un E he
+  obtain ⟨ld,lu,lv⟩ := basic bn cn en good
+  obtain ⟨hx,hd,h0,h1,ng,nf,gf,nr,rx,cg,cf,weak,h2,h3,gf',h4,h5⟩ := guards base cc
+  clear h0 h1 h2 h3 h4 h5 el lv hd
+  have cost : (cap C B).length + (D B C E).length + ((cap E B).length - (x-1)) +
+      ((cap C E).length - g.toNat) ≤ t := by omega
+  obtain ⟨G,hg,gx,gd,gy,gz⟩ := chooseG av (nd en) (nd cn) cost
+  clear cost cg
+  have ⟨ag,bg,ex⟩ := tracePair bn cn en (un G hg).1 gx
+  clear ex
+  have d0 := disjoint gd
+  have ug := sizes (U C B E) G
+  have capg : ((cap C G).length : Int) ≤ (k:Int)-y-z+g := by omega
+  have ⟨_,ql⟩ := forced un loc av hb hc hg yEq early base cc gx (by omega) (by omega)
+  clear ug bg cl lu gf'
+  have rr := cc.reserve
+  have r1 : 3*(k:Int)-3*t-z+g-1 ≤ r := by rw [rr]; exact Int.le_max_right _ _
+  have qg : (cap B G).length < x := by omega
+  let r' := max ((k:Int)-x-y+1) ((cap B G).length : Int)
+  let f' := max 0 ((y:Int)+z+r'-t)
+  have rd : (k:Int)-x-y+1 ≤ r' := Int.le_max_left _ _
+  have rq : ((cap B G).length:Int) ≤ r' := Int.le_max_right _ _
+  have rl : r' ≤ r := by unfold r'; omega
+  have fl : f' ≤ f := by have := cc.second; unfold f'; omega
+  have f1 : (y:Int)+z+r'-t ≤ f' := Int.le_max_right _ _
+  have f0 : 0 ≤ f' := Int.le_max_left _ _
+  clear rr capg ql r1 gy
+  have yroom : (cap (cap E B) G).length + ((x:Int)-r').toNat ≤ (cap E B).length := by omega
+  clear d0 ag
+  have zroom : (cap (cap C E) G).length + f'.toNat ≤ (cap C E).length := by omega
+  have cost' : (cap C B).length + ((cap E B).length - ((x:Int)-r').toNat) +
+      ((cap C E).length - f'.toNat) ≤ t := by omega
+  obtain ⟨F,hf,fx,fy,fz,af,bf⟩ := chooseF av (nd en) (nd cn) yroom zroom cost'
+  clear cost' zroom yroom cf gf nr
+  have df := sizes (D B C E) F
+  have q := trace bn en fx
+  have j : ((cap (cap C E) F).length : Int) ≤ f' := by omega
+  exact ⟨G,hg,F,hf,gx,gd,by omega,fx,fy,fz,by omega,by omega,j,qg⟩
+
+#print axioms twoRefined
+end Hyper.Back
+
+-- ===== proof/Start.lean =====
+/- Keven Crick · kevencrick@icloud.com
+   [verified] Keep the lexicographic restriction in the opposite orientation. -/
+set_option maxHeartbeats 5000000
+namespace Hyper.Back
+open Hyper.Pack7
+variable {α : Type} [DecidableEq α]
+
+private theorem earliest2 {H : List (List α)} {k t : Nat}
+    (uni : Uniform H k) (av : Avoid H t) (near : k ≤ 2*t) (lim : t ≤ k) :
+    ∃ U ∈ H, ∃ V ∈ H, ∃ W ∈ H, Miss (cap U V) W ∧
+      (cap U W).length ≤ (cap V W).length ∧ (cap U V).length ≤ (cap U W).length ∧
+      Early H (cap V W).length (cap U W).length ∧
+      Weak H (cap U W).length (cap V W).length := by
+  obtain ⟨I,hi,J,hj,L,hl,g,le,lt,early⟩ := earliest uni av near lim
+  let P := fun b => ∃ U ∈ H, ∃ V ∈ H, ∃ W ∈ H, Miss (cap U V) W ∧
+     (cap V W).length = (cap J L).length ∧ (cap U W).length = b ∧
+     (cap U V).length ≤ b
+  obtain ⟨b,⟨U,hu,V,hv,W,hw,ok,hx,hy,hz⟩,mn⟩ :=
+    minNat (P:=P) (cap I L).length ⟨I,hi,J,hj,L,hl,g,rfl,rfl,lt⟩
+  have bound := mn (cap I L).length ⟨I,hi,J,hj,L,hl,g,rfl,rfl,lt⟩
+  refine ⟨U,hu,V,hv,W,hw,ok,by omega,by omega,?_,?_⟩
+  · intro A ha B hb C hc good test small
+    have := early A ha B hb C hc good (by omega) (by omega)
+    omega
+  · intro A ha B hb C hc good test small
+    have ab := inclen (uni A ha).1 (uni B hb).1
+    have ac := inclen (uni A ha).1 (uni C hc).1
+    have bc := inclen (uni B hb).1 (uni C hc).1
+    by_cases h : (cap C A).length ≤ (cap C B).length
+    · have := mn (cap C B).length ⟨C,hc,A,ha,B,hb,turn good,by omega,rfl,h⟩
+      omega
+    · have := mn (cap C A).length ⟨C,hc,B,hb,A,ha,turn (swap good),by omega,rfl,by omega⟩
+      omega
+
+theorem reduction2 {H : List (List α)} {k t : Nat}
+    (uni : Uniform H k) (loc : LocalSets H 7) (bad : ¬ TauLE H t) (hk : k ≥ 3)
+    (near : 6*t ≥ 5*k+2 ∨ (k=7 ∧ t=6) ∨ (k=13 ∧ t=11)) (lim : t ≤ k) :
+    ∃ U ∈ H, ∃ V ∈ H, ∃ W ∈ H, Miss (cap U V) W ∧
+      Early H (cap V W).length (cap U W).length ∧
+      Stability.Inputs k t (cap V W).length (cap U W).length (cap U V).length ∧
+      Weak H (cap U W).length (cap V W).length := by
+  have av := avoid_of_not (fun z : Bound H t => bad (liftBound z))
+  obtain ⟨U,hu,V,hv,W,hw,good,xy,yz,best,wk⟩ := earliest2 uni av (by omega) lim
+  have mid := middle uni loc hu hv hw good xy yz
+  have m :
+      2*((cap U W).length : Int) ≥ 2*(t:Int)-k ∨
+      3*((cap V W).length : Int) ≥ 4*(t:Int)-2*k+1 := by
+    apply Classical.byContradiction
+    intro h
+    apply bad
+    obtain ⟨S,d,l,hit⟩ := mid
+    exact ⟨S,d,by omega,hit⟩
+  have pos : 0 < (cap V W).length := by omega
+  have g := (tripleSizes (uni U hu).1 (uni V hv).1 (uni W hw).1 good).2.2
+  rw [(uni W hw).2] at g
+  have lex := pairBarrier uni av best pos hu hw (by omega) (.inl (by omega))
+  have le : (cap V W).length ≤ t := by omega
+  have local7 := liftLocal loc
+  refine ⟨U,hu,V,hv,W,hw,good,best,?_,wk⟩
+  exact ⟨by omega,by omega,by omega,by omega,by omega,by omega,by omega,m,
+    no449 uni local7 av hu hv hw good,
+    ordinary uni local7 av hu hv hw good best le lim,
+    targeted uni local7 av hu hv hw good best le⟩
+
+#print axioms reduction2
+end Hyper.Back
+
+-- ===== proof/Lower16.lean =====
+/-
+Erdős 644 I. [verified] Charging only the exterior vertices in both responses.
+Keven Crick · kevencrick@icloud.com
+-/
+set_option maxHeartbeats 3000000
+namespace Extraction
+open Hyper Five
+variable {α : Type} [DecidableEq α] {H : List (List α)} {t : Nat} {s : Cells α}
+
+theorem fiveBoth13 {x y v u f g d : Int}
+    (loc : LocalSets H 7) (B0 : Member H (B s)) (C0 : Member H (C s)) (E0 : Member H (E s))
+    (F0 : Member H s.F) (G0 : Member H s.G) (valid : ∀ p, Valid s p)
+    (miss : ∀ p, s.D p → ¬s.G p)
+    (X : Small s.X x) (Y : Small s.Y y) (V : Small (fun p => s.V p ∧ both s p) v) (U : Small s.U u)
+    (F : Small (fun p => s.Z p ∧ s.F p) f) (G : Small (fun p => s.Z p ∧ s.G p) g)
+    (D : Small (fun p => s.D p ∧ s.F p) d)
+    (l : x+v+g ≤ t) (r : y+u+f+g ≤ t)
+    (tot : g=0 ∨ x+y+v+u+f+2*g+d ≤ 2*t) :
+    TauLE H t := by
+  apply Classical.byContradiction
+  intro neg
+  have piece : ∃ D1 D2 : α → Prop,
+      Small D1 ((t:Int)-(x+v+g)) ∧ Small D2 ((t:Int)-(y+u+f+g)) ∧
+      ((∀ p, s.Z p → ¬s.G p) ∨ (∀ p, s.D p → s.F p → D1 p ∨ D2 p)) := by
+    rcases tot with h|h
+    · subst g
+      exact ⟨fun _ => False, fun _ => False, ⟨[],by simp; omega, fun _ => False.elim⟩,
+        ⟨[],by simp; omega, fun _ => False.elim⟩,
+        .inl (fun p z g => G.empty p ⟨z,g⟩)⟩
+    · obtain ⟨D1,D2,d1,d2,sp⟩ := D.two (show 0 ≤ (t:Int)-(x+v+g) by omega)
+        (show 0 ≤ (t:Int)-(y+u+f+g) by omega) (by omega)
+      exact ⟨D1,D2,d1,d2,.inr (fun p d f => sp p ⟨d,f⟩)⟩
+  obtain ⟨D1,D2,d1,d2,split⟩ := piece
+  have vg : Small (fun p => s.V p ∧ both s p) v := V
+  have ua : Small (fun p => s.U p ∧ active s p) u := U.restrict (fun _ h => h.1)
+  have za : Small (fun p => s.Z p ∧ active s p) (f+g) :=
+    (F.add G).restrict (fun p h => h.2.imp (fun fp => ⟨h.1,fp⟩) (fun gp => ⟨h.1,gp⟩))
+  have h1 : Small (Thin s D1) t := (X.add (vg.add (G.add d1))).weaken (by omega)
+  have h2 : Small (Right s D2) t := (Y.add (ua.add (za.add d2))).weaken (by omega)
+  obtain ⟨L,L0,mL⟩ := avoid neg h1
+  obtain ⟨M,M0,mM⟩ := avoid neg h2
+  obtain ⟨p,q,w1,w2,w3,w4,w5,w6,w7⟩ := seven loc B0 C0 E0 F0 G0 L0 M0
+  rcases cut miss split (valid p) (valid q) ⟨w1,w2,w3,w4,w5⟩ with ⟨hp,hq⟩ | ⟨hp,hq⟩
+  · exact w6.elim (mL p hp) (mL q hq)
+  · exact w7.elim (mM p hp) (mM q hq)
+
+#print axioms fiveBoth13
+end Extraction
+
+namespace Hyper.Select
+open Extraction
+variable {α : Type} [DecidableEq α]
+
+theorem actualV13 (B C E F G : List α) :
+    Small (fun p => (cells B C E F G).V p ∧ Five.both (cells B C E F G) p)
+      (cap (cap (V E B C) F) G).length := by
+  refine ⟨_, Int.le_refl _, fun p h => ?_⟩
+  exact inc.mpr ⟨inc.mpr ⟨h.1,h.2.1⟩,h.2.2⟩
+
+end Hyper.Select
+
+namespace Hyper.Back
+open Select
+variable {α : Type} [DecidableEq α]
+variable {k t : Nat} {B C E F G : List α} {H : List (List α)}
+variable {x y z : Nat} {g : Int}
+
+/-- The unconditional five-anchor and conditional four-anchor failures without an ordering hypothesis on x and y.
+The exterior charge in the five-anchor estimate is exactly the common trace. -/
+theorem lower (un : Uniform H k) (loc : LocalSets H 7) (bad : ¬TauLE H t)
+    (hb : B ∈ H) (hc : C ∈ H) (he : E ∈ H) (hg : G ∈ H) (hf : F ∈ H)
+    (good : Miss (cap C E) B)
+    (gx : Miss (cap C B) G) (gd : Miss (D B C E) G)
+    (gz : ((cap (cap C E) G).length:Int) ≤ g)
+    (fx : Miss (cap C B) F) (fy : Miss (cap (cap E B) G) F)
+    (fz : Miss (cap (cap C E) G) F)
+    (xEq : (cap E B).length = x) (yEq : (cap C B).length = y) (zEq : (cap C E).length = z)
+    (lft : (y:Int)+((k:Int)-x-z)+g ≤ t)
+    (rht : (x:Int)+((k:Int)-y-z)+g+(cap (cap C E) F).length ≤ t)
+    (l1 : (y:Int)+(cap (cap C E) F).length+((k:Int)-x-z) ≤ t)
+    (l2 : ((cap B F).length:Int)+z ≤ t) :
+    g ≠ 0 ∧
+    2*(t:Int) < (x:Int)+y+(cap (cap (V E B C) F) G).length+((k:Int)-y-z)+2*g+
+      (cap (cap C E) F).length+(cap B F).length-(cap (cap E B) F).length ∧
+    ((k:Int)+x+(cap B F).length+(cap (cap C E) F).length ≤ 2*(t:Int) →
+    3*(t:Int) < 2*(k:Int)+(cap (cap E B) F).length+2*(cap (cap C E) F).length+
+      (cap (V E B C) F).length) := by
+  obtain ⟨bn,bl⟩ := un B hb
+  obtain ⟨cn,cl⟩ := un C hc
+  obtain ⟨en,el⟩ := un E he
+  obtain ⟨ld,lu,lv⟩ := basic bn cn en good
+  have i1 := trace bn en fx
+  have df := sizes (D B C E) F
+  have vf := sizes (V E B C) F
+  have vfg := sizes (cap (V E B C) F) G
+  have ov : ((cap (V E B C) F).length : Int) ≤ (k:Int)-x-z := by omega
+  obtain ⟨b0,c0,e0,f0,g0⟩ := selectedMembers hb hc he hf hg
+  obtain ⟨v5,v4,miss⟩ := selectedValid good fx gx gd fy fz
+  obtain ⟨X,Y,Z,U0,_,O,J,GZ,Q,N,D0⟩ := selectedSmall B C E F G
+  have S := actualV13 B C E F G
+  have h5 : ¬(g=0 ∨ (x:Int)+y+(cap (cap (V E B C) F) G).length+((k:Int)-y-z)+2*g+
+        (cap (cap C E) F).length+(cap B F).length-(cap (cap E B) F).length ≤ 2*(t:Int)) := by
+    intro hh
+    apply bad
+    exact Extraction.fiveBoth13 (s:=cells B C E F G) loc b0 c0 e0 f0 g0 v5 miss
+      X Y S U0 J (GZ.weaken gz) D0 (by omega) (by omega) (by omega)
+  refine ⟨fun h => h5 (.inl h),Int.lt_of_not_ge (fun hn => h5 (.inr hn)),?_⟩
+  intro l3
+  apply Int.lt_of_not_ge
+  intro hh
+  obtain ⟨a,ha,ay,w1,w2,w3,tot⟩ := Route.simple (q:=(cap B F).length)
+    (i:=(cap (cap E B) F).length) (j:=(cap (cap C E) F).length)
+    (f:=(cap (cap C E) F).length) (y:=y) (g:=g)
+    (by omega) (by omega) (by omega) (by omega) rht l1 ov l2 l3 hh
+  apply bad
+  exact Extraction.four (s:=cells B C E F G) loc b0 c0 e0 f0 v4
+    X Y Z U0 O J Q N ha (by omega) (by omega) (by omega) (by omega) (by omega)
+
+#print axioms lower
+end Hyper.Back
+
+-- ===== proof/Prepare16.lean =====
+/- Keven Crick · kevencrick@icloud.com
+   [verified] Capacities after the reversed pair of responses.
+-/
+set_option maxHeartbeats 5000000
+namespace Hyper.Back
+open Select Pack7
+variable {α : Type} [DecidableEq α]
+variable {k t : Nat} {B C E : List α} {H : List (List α)}
+variable {x y z : Nat} {g r f : Int}
+
+theorem route16 {k t x y z g r f q h j : Int}
+    (base : Base k t x y z)
+    (cc : R11.Choice k t x y z g r f)
+    (fw : 19*k-22*t+3*z+3*x-6*y ≥ 0)
+    (jf : j ≤ f)
+    (shq : q ≤ 3*k-3*t-z+j-1)
+    (shb : h ≤ 3*k-3*t-z+g-1) :
+    h ≤ 4*(k-t)-x ∧ q+z ≤ t ∧ y+j+(k-x-z) ≤ t := by
+  rcases base with ⟨_,_,_,_,_,_,_,_,_⟩
+  rcases cc with ⟨_,_,_⟩
+  omega
+
+theorem prepare16 (un : Uniform H k) (loc : LocalSets H 7) (av : Avoid H t)
+    (hb : B ∈ H) (hc : C ∈ H) (he : E ∈ H)
+    (good : Miss (cap C E) B)
+    (xEq : (cap E B).length = x) (yEq : (cap C B).length = y) (zEq : (cap C E).length = z)
+    (early : Weak H x y) (base : Base k t x y z)
+    (cc : R11.Choice k t x y z g r f)
+    (fw : 19*(k:Int)-22*t+3*z+3*x-6*y ≥ 0) :
+    ∃ G ∈ H, ∃ F ∈ H, Miss (cap C B) G ∧ Miss (D B C E) G ∧
+    ((cap (cap C E) G).length : Int) ≤ g ∧ Miss (cap C B) F ∧
+    Miss (cap (cap E B) G) F ∧ Miss (cap (cap C E) G) F ∧
+    ((cap (cap C E) F).length : Int) ≤ f ∧ (cap B F).length < x ∧
+    ((cap (cap C E) F).length : Int) ≤
+        max 0 ((y:Int)+z+max ((k:Int)-x-y+1) ((cap B G).length : Int)-t) ∧
+    (cap B G).length < x ∧ x ≤ (cap C F).length ∧ x ≤ (cap C G).length ∧
+    ((cap B F).length : Int) ≤ 3*(k:Int)-3*t-z+(cap (cap C E) F).length-1 ∧
+    ((cap B G).length : Int) ≤ 4*((k:Int)-t)-x ∧
+    ((cap B F).length : Int)+(cap (V E B C) F).length+x ≤ k ∧
+    ((cap B F).length : Int)+z ≤ t ∧
+    (y:Int)+(cap (cap C E) F).length+((k:Int)-x-z) ≤ t := by
+  obtain ⟨G,hg,F,hf,gx,gd,gz,fx,fy,fz,jf,qx,extraRule,qh⟩ :=
+    twoRefined un loc av hb hc he good xEq yEq zEq early base cc
+  obtain ⟨bn,bl⟩ := un B hb
+  obtain ⟨cn,cl⟩ := un C hc
+  obtain ⟨en,el⟩ := un E he
+  obtain ⟨fn,fl⟩ := un F hf
+  obtain ⟨ld,lu,lv⟩ := basic bn cn en good
+  obtain ⟨i1,i2,i3⟩ := tracePair bn cn en fn fx
+  have df := sizes (D B C E) F
+  have uf := sizes (U C B E) F
+  have vf := sizes (V E B C) F
+  have capf : ((cap C F).length : Int) ≤ (k:Int)-y-z+((cap (cap C E) F).length : Int) := by omega
+  obtain ⟨xp,qs⟩ := forced un loc av hb hc hf yEq early base cc fx (by omega) qx
+  have ov : ((cap (V E B C) F).length : Int) ≤ (k:Int)-x-z := by omega
+
+  have ug := sizes (U C B E) G
+  have gt := (tracePair bn cn en (un G hg).1 gx).2.1
+  have capg : ((cap C G).length : Int) ≤ (k:Int)-y-z+g := by omega
+  have gf := (guards base cc).2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  obtain ⟨xg,hs⟩ := forced un loc av hb hc hg yEq early base cc gx (by omega) qh
+  have shq : ((cap B F).length : Int) ≤ 3*(k:Int)-3*t-z+(cap (cap C E) F).length-1 := by omega
+  have shb : ((cap B G).length : Int) ≤ 3*(k:Int)-3*t-z+g-1 := by omega
+  have capfv : ((cap B F).length : Int)+(cap (V E B C) F).length+x ≤ k := by omega
+  obtain ⟨hmax,pay2,pay3⟩ := route16 base cc fw jf shq shb
+  exact ⟨G,hg,F,hf,gx,gd,gz,fx,fy,fz,jf,qx,extraRule,qh,xp,xg,shq,hmax,capfv,pay2,pay3⟩
+
+#print axioms prepare16
+end Hyper.Back
+
+-- ===== proof/Cover551.lean =====
+/- Erdős #644. [verified] Three-query cover on the reversed orientation.
+   Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 4000000
+namespace Hyper.Cover551
+open Select Extraction Hyper.CoverH
+variable {α : Type} [DecidableEq α] {H : List (List α)}
+variable {B C E J : List α} {k t : Nat}
+
+def one (B C E J : List α) (p : α) :=
+  p ∈ cap E B ∨ p ∈ cap (cap C B) J ∨ p ∈ cap (cap C E) J ∨ p ∈ cap (U C B E) J
+
+def two (B C E J : List α) (p : α) :=
+  p ∈ cap B J ∨ p ∈ cap C E
+
+def four (B C E : List α) (p : α) :=
+  p ∈ cap C B ∨ p ∈ V E B C
+
+theorem masks {p q : α} {A1 A2 : α → Prop}
+    (good : Miss (cap C E) B) (miss : Miss (cap E B) J)
+    (sp : ∀ u ∈ diff (diff B E) J, A1 u ∨ A2 u)
+    (bh : p ∈ B ∨ q ∈ B) (ch : p ∈ C ∨ q ∈ C)
+    (eh : p ∈ E ∨ q ∈ E) (jh : p ∈ J ∨ q ∈ J) :
+    ((one B C E J p ∨ A1 p) ∧ (one B C E J q ∨ A1 q)) ∨
+    ((two B C E J p ∨ A2 p) ∧ (two B C E J q ∨ A2 q)) ∨
+    ((four B C E p) ∧ (four B C E q)) := by
+  have gp := good p
+  have gq := good q
+  have mp := miss p
+  have mq := miss q
+  have a := sp p
+  have b := sp q
+  clear good miss sp
+  simp only [one,two,four,U,V,inc,indf] at *
+  grind
+
+theorem close {x y z i j o q : Int}
+    (un : Uniform H k) (loc : LocalSets H 7)
+    (hb : B ∈ H) (hc : C ∈ H) (he : E ∈ H) (hj : J ∈ H)
+    (good : Miss (cap C E) B) (miss : Miss (cap E B) J)
+    (xe : ((cap E B).length : Int) = x)
+    (ye : ((cap C B).length : Int) = y)
+    (ze : ((cap C E).length : Int) = z)
+    (ie : ((cap (cap C B) J).length : Int) = i)
+    (je : ((cap (cap C E) J).length : Int) = j)
+    (oe : ((cap (U C B E) J).length : Int) = o)
+    (qe : ((cap B J).length : Int) = q)
+    (l1 : x+i+j+o ≤ t)
+    (l2 : q+z ≤ t) (l4 : y+((k:Int)-x-z) ≤ t)
+    (pair : (k:Int)+z+i+j+o ≤ 2*t) : TauLE H t := by
+  apply Classical.byContradiction
+  intro neg
+  obtain ⟨bn,bl⟩ := un B hb
+  obtain ⟨cn,cl⟩ := un C hc
+  obtain ⟨en,el⟩ := un E he
+  obtain ⟨_,_,vm⟩ := basic bn cn en good
+  have ab := sizes B E
+  rw [inclen bn en] at ab
+  have aa := sizes (diff B E) J
+  rw [eraseFirst (swap miss)] at aa
+  let a := (k:Int)-x-q
+  have loada := sizeOfList (diff (diff B E) J)
+  have load1 : Small (one B C E J) (x+i+j+o) :=
+    ((sizeOfList (cap E B)).add ((sizeOfList (cap (cap C B) J)).add
+        ((sizeOfList (cap (cap C E) J)).add (sizeOfList (cap (U C B E) J))))).weaken (by omega)
+  have load2 : Small (two B C E J) (q+z) :=
+    ((sizeOfList (cap B J)).add (sizeOfList (cap C E))).weaken (by omega)
+  have load4 : Small (four B C E) t :=
+    ((sizeOfList (cap C B)).add (sizeOfList (V E B C))).weaken (by omega)
+  let m := min a ((t:Int)-(x+i+j+o))
+  have mn : 0 ≤ m := by unfold m a; omega
+  have mx : m ≤ a := Int.min_le_left _ _
+  obtain ⟨A1,A2,a1,a2,sp⟩ := loada.two mn (show 0 ≤ a-m by omega) (by unfold a; omega)
+  have z1 := (load1.add a1).weaken (show _ ≤ (t:Int) by unfold m; omega)
+  have z2 := (load2.add a2).weaken (show _ ≤ (t:Int) by unfold m a; omega)
+  obtain ⟨P,hP,p1⟩ := Extraction.avoid neg z1
+  obtain ⟨R,hR,p2⟩ := Extraction.avoid neg z2
+  obtain ⟨S,hS,p4⟩ := Extraction.avoid neg load4
+  have base (L : List α) (h : L ∈ H) : Member H (fun p => p ∈ L) := ⟨L,h,fun _ => Iff.rfl⟩
+  obtain ⟨p,q,bh,ch,eh,jh,pv,rv,sv⟩ :=
+    Extraction.seven loc (base B hb) (base C hc) (base E he) (base J hj) hP hR hS
+  rcases masks good miss sp bh ch eh jh with ⟨l,r⟩ | ⟨l,r⟩ | ⟨l,r⟩
+  · exact pv.elim (p1 p l) (p1 q r)
+  · exact rv.elim (p2 p l) (p2 q r)
+  · exact sv.elim (p4 p l) (p4 q r)
+#print axioms close
+end Hyper.Cover551
+
+-- ===== proof/Finish16.lean =====
+/- Erdős #644. [verified] Integer arithmetic for an adaptive exterior exclusion.
+   Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 4000000
+namespace Finish
+variable {k t x y z g G h H i p q o s j f m n a w : Int}
+
+structure Base (k t x y z g G : Int) : Prop where
+  big : 0 < k
+  rate : 16*k ≤ 19*t
+  cap : 70*t ≤ 59*k+69
+  order : x ≥ y
+  lex : 2*x+y ≤ 2*k-t+1
+  mid : 2*y ≥ 2*t-k
+  top : z ≤ x+y+2*k-3*t-1
+  first : g = k-t+z-x+1
+  rev : G = k-t+z-y+1
+  bot : 1 ≤ g
+  forward : 19*k-22*t+3*z+3*y-6*x ≥ 0
+
+theorem direct (b : Base k t x y z g G) (hg : h ≤ 4*(k-t)-x)
+    (Hmax : H ≤ 4*(k-t)-y)
+    (fj : f = max 0 (x+z+max (k-x-y+1) H-t)) (zj : j ≤ f)
+    (five : 2*t < x+y+s+(k-x-z)+2*G+j+q-i)
+    (extra : 2*t < k+z+i+j+o)
+    (four : 3*t < 2*k+i+2*j+o)
+    (Umax : s ≤ k-y-z) (maxJ : q+o+y ≤ k)
+    (L : (k-x-y+1 ≤ H ∧ m=H) ∨
+      (H ≤ k-x-y+1 ∧ m=q ∧ q ≤ 3*k-3*t-z+j-1 ∧ o ≤ k-y-z))
+    (nlo : y ≤ n) (nhi : n ≤ k-x-z+G) (alo : s ≤ a)
+    (pick : w = min (6*t-5*k-g) (t-x-(k-y-z)-g-G)) :
+    let b0 := 4*k-4*t-2*x+y+2*g
+    let r := max 0 (k-n-m-a-w)
+    t ≤ x+(k-y-z)+y ∧ 0 ≤ w ∧ x+(k-y-z)+g+G+w ≤ t ∧
+    x+k-t+h+g+w ≤ t ∧ y+(k-x-z)+g ≤ t ∧
+    k+n ≤ t+x+m ∧ m+(k-x-z)+r ≤ t ∧ k+n+b0+r ≤ 2*t ∧
+    k+2*m+2*r ≤ 2*t := by
+  have sum : s+(q+o) ≥ 5*t-y-3*k+z-2*G-3*f := by omega
+  have small : s ≥ 5*t-4*k+z-2*G-3*f+2 := by omega
+  have pair : q+o ≥ 5*t-4*k+2*z-2*G-3*f+2 := by omega
+  have small2 : s ≥ 4*t-3*k-2*G-2*f+2 := by omega
+  clear five four extra Umax maxJ sum
+  rcases b with ⟨_,_,_,_,_,_,_,_,_,_,_⟩
+  dsimp only
+  rcases L with ⟨l,ml⟩ | ⟨l,ml,cl,ol⟩
+  · have hh : f = x+z+H-t := by omega
+    clear fj pair zj
+    omega
+  · have hh : f = G := by omega
+    clear fj
+    omega
+theorem residual (b : Base k t x y z g G) (hg : h ≤ 4*(k-t)-x)
+    (Hmax : H ≤ 4*(k-t)-y)
+    (fj : f = max 0 (x+z+max (k-x-y+1) H-t)) (zj : j ≤ f)
+    (five : 2*t < x+y+s+(k-x-z)+2*G+j+q-i)
+    (extra : 2*t < k+z+i+j+o)
+    (res : 2*t < k+y+q+j)
+    (Umax : s ≤ o) (maxJ : q+o+n ≤ k)
+    (L : m=q ∧ q ≤ 3*k-3*t-z+j-1 ∧ o ≤ k-y-z)
+    (nlo : y ≤ n) (nhi : n ≤ k-x-z+j) (alo : o ≤ a)
+    (pick : w = min (6*t-5*k-g) (t-x-(k-y-z)-g-j)) :
+    let b0 := 4*k-4*t-2*x+y+2*g
+    let r := max 0 (k-n-m-a-w)
+    t ≤ x+(k-y-z)+y ∧ 0 ≤ w ∧ x+(k-y-z)+g+j+w ≤ t ∧
+    x+k-t+h+g+w ≤ t ∧ y+(k-x-z)+g ≤ t ∧
+    k+n ≤ t+x+m ∧ m+(k-x-z)+r ≤ t ∧ k+n+b0+r ≤ 2*t ∧
+    k+2*m+2*r ≤ 2*t := by
+  have strong : q+2*o ≥ 4*t-2*k-y-2*G-2*j+2 := by omega
+  clear five extra Umax
+  rcases b with ⟨_,_,_,_,_,_,_,_,_,_,_⟩
+  have jl : j ≤ x+z+4*k-5*t-y := by omega
+  clear fj zj Hmax
+  dsimp only
+  rcases L with ⟨l,c,p⟩
+  omega
+end Finish
+#print axioms Finish.residual
+#print axioms Finish.direct
+
+-- ===== proof/Stable.lean =====
+/- Cross-pivot assembly for Erdős 644, Part I. Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 700000
+set_option maxRecDepth 5000
+namespace Hyper.Switch13
+open Select Pack7
+variable {α : Type} [DecidableEq α] {H : List (List α)} {k t x y z : Nat}
+variable {B C E G : List α}
+
+theorem reverseStep {g l r f : Int}
+    (un : Uniform H k) (loc : LocalSets H 7) (bad : ¬TauLE H t)
+    (hb : B ∈ H) (hc : C ∈ H) (he : E ∈ H) (hg : G ∈ H)
+    (good : Miss (cap C E) B) (gx : Miss (cap C B) G) (gd : Miss (D B C E) G)
+    (xEq : (cap E B).length = x) (yEq : (cap C B).length = y) (zEq : (cap C E).length = z)
+    (gz : ((cap (cap C E) G).length : Int) ≤ g) (cg : x ≤ (cap C G).length)
+    (hmax : ((cap B G).length:Int) ≤ 4*((k:Int)-t)-x)
+    (wk : Back.Weak H y x) (back : Back.Base k t y x z)
+    (cc : R11.Choice k t y x z l r f) (bb : Finish.Base k t x y z g l) : False := by
+  have av := avoid_of_not (fun h : Bound H t => bad (liftBound h))
+  have cn := (un C hc).1
+  have en := (un E he).1
+  have ez := inclen cn en
+  have ze : (cap E C).length = z := ez.symm.trans zEq
+  obtain ⟨I,hi,J,hj,iy,id',iz,jy,ij,ij',jf,_,rule,_,pj,pi,qb,hh,qmax,pay2,pay3⟩ :=
+    Back.prepare16 un loc av hb he hc (swap good) yEq xEq ze wk back cc bb.forward
+  have gg := Back.guards back cc
+  obtain ⟨_,_,_,_,_,_,_,_,_,_,_,_,_,_,gl,lft,rht⟩ := gg
+  obtain ⟨_,five,four⟩ := Back.lower un loc bad hb he hc hi hj (swap good) iy id' iz jy ij ij'
+    yEq xEq ze lft (by clear xEq yEq zEq gz cg hmax ez ze iz rule pj pi qb hh qmax pay2 pay3 gl lft; omega) pay3 pay2
+  rw [Int.add_comm (y:Int) (x:Int)] at five
+  have cm : (k:Int)-y-x = (k:Int)-x-y := by omega
+  rw [cm] at rule
+  have extra : 2*(t:Int) < (k:Int)+z+(cap (cap C B) J).length+(cap (cap E C) J).length+
+      (cap (V C B E) J).length := by
+    apply Int.lt_of_not_ge
+    intro hn
+    have bot := back.gl
+    have ord := back.xy
+    have ge := bb.rev
+    have ng := bb.bot
+    have ev := revZ cn en J
+    apply bad
+    exact Cover551.close (j:=(cap (cap C E) J).length) (o:=(cap (V C B E) J).length) un loc hb hc he hj good jy (congrArg (fun i : Nat => (i : Int)) xEq) (congrArg (fun i : Nat => (i : Int)) yEq)
+      (congrArg (fun i : Nat => (i : Int)) zEq) rfl rfl rfl rfl (by clear xEq yEq zEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four; omega) pay2 (by clear xEq yEq zEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 rht five four; omega) (by clear xEq yEq zEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four; omega)
+  have tr := basic (un B hb).1 cn en good
+  have lu : (U C B E).length + y + z = k := by have := (un C hc).2; clear xEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four extra; omega
+  have lv : (V E B C).length + x + z = k := by have := (un E he).2; clear yEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four extra lu; omega
+  have so := sizes (cap (V C B E) J) I
+  have su := sizes (V C B E) J
+  have sj : ((cap (cap (V C B E) J) I).length:Int) ≤ (cap (V C B E) J).length := by clear xEq yEq zEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four extra tr lu lv su; omega
+  have oj : ((cap (V C B E) J).length:Int) ≤ (k:Int)-y-z := by
+    change (V C B E).length + y + z = k at lu
+    clear xEq yEq zEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four extra tr lv so sj; omega
+  have sm : ((cap (cap (V C B E) J) I).length:Int) ≤ (k:Int)-y-z := by clear xEq yEq zEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four extra tr lu lv so su; omega
+  have si : ((cap (cap (V C B E) J) I).length:Int) ≤ (cap (U C B E) I).length := by
+    have us : (U C B E).Nodup := List.filter_sublist.nodup (List.filter_sublist.nodup cn)
+    have a : cap (cap (V C B E) J) I ⊆ cap (U C B E) I :=
+      fun _ h => inc.mpr ⟨(inc.mp (inc.mp h).1).1,(inc.mp h).2⟩
+    exact Int.ofNat_le.mpr ((nd (nd us)).length_le_of_subset a)
+  obtain ⟨_,tJ,rJ⟩ := tracePair (un B hb).1 en cn (un J hj).1 jy
+  have tv := sizes (U E B C) J
+  change (U E B C).length + x + z = k at lv
+  have Jn : ((cap E J).length:Int) ≤ (k:Int)-x-z+(cap (cap E C) J).length := by clear xEq yEq zEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four extra tr lu so su sj oj sm si rJ; omega
+  have Ja : ((cap B J).length:Int)+(cap (V C B E) J).length+(cap E J).length ≤ k := by
+    have := (un J hj).2
+    clear xEq yEq zEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four extra tr lu lv so su sj oj sm si tJ tv Jn; omega
+  by_cases fit : (k:Int)+y+(cap B J).length+(cap (cap E C) J).length ≤ 2*(t:Int)
+  · have fort := four fit
+    by_cases big : (k:Int)-x-y+1 ≤ (cap B I).length
+    · have tI := (tracePair (un B hb).1 en cn (un I hi).1 iy).2.1
+      have sv := sizes (U E B C) I
+      have In' : ((cap E I).length:Int) ≤ (k:Int)-x-z+l := by clear xEq yEq zEq gz cg hmax ez ze jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four extra tr lu so su sj oj sm si tJ rJ tv Jn Ja fit fort big; omega
+      have fitI := Finish.direct (m:=(cap B I).length) (n:=(cap E I).length) bb hmax hh rfl rule five extra fort sm qmax
+        (.inl ⟨big,rfl⟩) (Int.ofNat_le.mpr pi) In' si rfl
+      exact bad <| run un loc hb hc he hg hi good gx gd iy cg xEq yEq zEq gz iz (Int.le_refl _) fitI
+    · have ll := bb.rev
+      have t1 : ((cap (cap E C) J).length:Int) ≤ l := by clear xEq yEq zEq gz cg hmax ez ze iz jf pj pi qb hh qmax pay2 pay3 gl lft rht five four extra tr lu lv so su sj oj sm si tJ rJ tv Jn Ja fit fort; omega
+      have fitJ := Finish.direct (m:=(cap B J).length) (n:=(cap E J).length) bb hmax hh rfl rule five extra fort sm qmax
+        (.inr ⟨by clear xEq yEq zEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four extra tr lu lv so su sj oj sm si tJ rJ tv Jn Ja fit fort; omega,rfl,qb,oj⟩) (Int.ofNat_le.mpr pj) (by clear xEq yEq zEq gz cg hmax ez ze iz jf rule pj pi qb hh qmax pay2 pay3 gl lft rht five four extra tr lu lv so su sj oj sm si tJ rJ tv Ja fit fort big; omega) sj rfl
+      exact bad <| run un loc hb hc he hg hj good gx gd jy cg xEq yEq zEq gz t1 (Int.le_refl _) fitJ
+  · have fitJ := Finish.residual (m:=(cap B J).length) (n:=(cap E J).length) bb hmax hh rfl rule five extra (Int.lt_of_not_ge fit) sj Ja
+      ⟨rfl,qb,oj⟩ (Int.ofNat_le.mpr pj) Jn (Int.le_refl _) rfl
+    exact bad <| run un loc hb hc he hg hj good gx gd jy cg xEq yEq zEq gz (Int.le_refl _)
+      (Int.le_refl _) fitJ
+
+#print axioms reverseStep
+end Hyper.Switch13
+
+-- ===== graph/Graph.lean =====
+/-
+Erdős #644. Contact graph and disjoint-neighborhood obstructions.
+Keven Crick · kevencrick@icloud.com
+-/
+set_option maxHeartbeats 3000000
+namespace Hyper.Pack7.Graph
+variable {α : Type} [DecidableEq α] {H : List (List α)}
+variable {k t d b : Nat} {A B C D : List α}
+
+def Low (k t : Nat) (A B : List α) : Prop :=
+  (cap A B).length + 2*t ≤ 2*k
+
+/-- Any two contacts not exceeding b force an explicit lower bound on the third.
+No emptiness of the triple intersection is needed. -/
+theorem wedge (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (near : 5*k ≤ 6*t) (bound : b + 2*t ≤ 2*k)
+    (ha : A ∈ H) (hb : B ∈ H) (hc : C ∈ H)
+    (ab : (cap A B).length ≤ b) (ac : (cap A C).length ≤ b) :
+    (cap B C).length + k + b > 2*t ∨ 3*(cap B C).length + 2*k > 4*t := by
+  apply Classical.byContradiction
+  intro no
+  have u := inclen (un A ha).1 (un B hb).1
+  have v := inclen (un A ha).1 (un C hc).1
+  have w := inclen (un B hb).1 (un C hc).1
+  apply bad
+  by_cases l : (cap A B).length ≤ (cap B C).length
+  · by_cases n : (cap A C).length ≤ (cap B C).length
+    · exact improved un loc ha hb hc (by unfold Condition; omega)
+    exact improved un loc hb ha hc (by unfold Condition; omega)
+  by_cases n : (cap A C).length ≤ (cap A B).length
+  · exact improved un loc hc ha hb (by unfold Condition; omega)
+  exact improved un loc hb ha hc (by unfold Condition; omega)
+
+theorem noTriangle (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (near : 5*k ≤ 6*t)
+    (ha : A ∈ H) (hb : B ∈ H) (hc : C ∈ H)
+    (ab : Low k t A B) (ac : Low k t A C) :
+    ¬ Low k t B C := by
+  unfold Low at ab ac ⊢
+  have h := wedge un loc bad near (b:=2*k-2*t) (by omega) ha hb hc
+    (by omega) (by omega)
+  omega
+
+theorem symmetry (un : Uniform H k) (ha : A ∈ H) (hb : B ∈ H)
+    (h : Low k t A B) : Low k t B A := by
+  unfold Low at *
+  rw [inclen (un B hb).1 (un A ha).1]
+  exact h
+
+/-- Forbid m points of each edge using shared points first. The remaining
+budget is available for a prescribed common avoidance set S. -/
+theorem sharedAvoid (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (near : 5*k ≤ 6*t) (lim : t ≤ k)
+    (ha : A ∈ H) (hb : B ∈ H) (S : List α)
+    {m : Nat} (mk : m ≤ k) (stop : 3*k < 2*t+2*m)
+    (budget : m + S.length ≤ t) (both : 2*m+S.length ≤ t+(cap A B).length) :
+    ∃ R ∈ H, Low k t A R ∧ Low k t B R ∧ Miss S R := by
+  have av := avoid_of_not (fun h : Bound H t => bad (liftBound h))
+  obtain ⟨da,la⟩ := un A ha
+  obtain ⟨db,lb⟩ := un B hb
+  let p := (cap A B).length
+  let n := m - p
+  have sym := inclen da db
+  have sz := sizes A B
+  have sz' := sizes B A
+  obtain ⟨R,hr,r⟩ := av
+    ((cap A B).take m ++ (diff A B).take n ++ (diff B A).take n ++ S)
+    (by simp only [List.length_append,List.length_take]; unfold n p; omega)
+  have msa : Miss ((diff A B).take n) R := fun x h => r x (by simp [h])
+  have msb : Miss ((diff B A).take n) R := fun x h => r x (by simp [h])
+  have ms : Miss ((cap A B).take m) R := fun x h => r x (by simp [h])
+  have cap1 : (cap A R).length + m ≤ k ∧ (cap B R).length + m ≤ k := by
+    by_cases e : m ≤ p
+    · have dn : ((cap A B).take m).Nodup :=
+        (List.take_sublist _ _).nodup (List.filter_sublist.nodup da)
+      have ta : ((cap A B).take m).length ≤ (diff A R).length :=
+        dn.length_le_of_subset (fun x hx =>
+          indf.mpr ⟨(inc.mp (List.take_subset m _ hx)).1,ms x hx⟩)
+      have tb : ((cap A B).take m).length ≤ (diff B R).length :=
+        dn.length_le_of_subset (fun x hx =>
+          indf.mpr ⟨(inc.mp (List.take_subset m _ hx)).2,ms x hx⟩)
+      have ga := sizes A R
+      have gb := sizes B R
+      rw [List.length_take] at ta tb
+      unfold p at e
+      omega
+    · have msc : Miss (cap A B) R := by
+        rw [List.take_of_length_le (by unfold p at e; omega : (cap A B).length ≤ m)] at ms
+        exact ms
+      have na := boundTrace (A:=diff A B) (List.filter_sublist.nodup da)
+        (by unfold n p; omega) msa
+      have nb := boundTrace (A:=diff B A) (List.filter_sublist.nodup db)
+        (by unfold n p; omega) msb
+      rw [eraseFirst msc] at na
+      rw [eraseFirst (swap msc)] at nb
+      unfold n p at na nb
+      omega
+  have ag := Exchange.gap un loc bad near lim ha hr
+  have bg := Exchange.gap un loc bad near lim hb hr
+  exact ⟨R,hr,by unfold Low; omega, by unfold Low; omega,fun x h => r x (by simp [h])⟩
+
+theorem common (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (near : 5*k ≤ 6*t) (lim : t ≤ k)
+    (ha : A ∈ H) (hb : B ∈ H)
+    (contact : 3*k+2 ≤ 3*t+(cap A B).length) :
+    ∃ R ∈ H, Low k t A R ∧ Low k t B R := by
+  have poss := sizes A B
+  have la := (un A ha).2
+  obtain ⟨R,r,a,b,_⟩ := sharedAvoid un loc bad near lim ha hb [] (m:=(3*k-2*t)/2+1)
+      (by omega) (by omega) (by simp; omega) (by simp; omega)
+  exact ⟨R,r,a,b⟩
+
+def Seven (H : List (List α)) (k t : Nat) : Prop :=
+  ∃ E ∈ H, ∃ R ∈ H, ∃ G ∈ H, ∃ B ∈ H, ∃ F ∈ H, ∃ S ∈ H, ∃ C ∈ H,
+    Low k t E R ∧ Low k t R G ∧ Low k t G B ∧ Low k t B F ∧ Low k t F S ∧
+    Low k t S C ∧ Low k t C E
+
+def Proper (H : List (List α)) (k t : Nat) (color : List α → Bool) :=
+  ∀ A ∈ H, ∀ B ∈ H, Low k t A B → color A ≠ color B
+
+theorem seven {E G F : List α}
+    (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (near : 5*k ≤ 6*t) (lim : t ≤ k)
+    (hb : B ∈ H) (hc : C ∈ H) (he : E ∈ H) (hg : G ∈ H) (hf : F ∈ H)
+    (ce : Low k t C E) (bg : Low k t B G) (bf : Low k t B F)
+    (left : 3*k+2 ≤ 3*t+(cap E G).length)
+    (right : 3*k+2 ≤ 3*t+(cap F C).length) : Seven H k t := by
+  obtain ⟨R,hr,er,gr⟩ := common un loc bad near lim he hg left
+  obtain ⟨S,hs,fs,cs⟩ := common un loc bad near lim hf hc right
+  exact ⟨E,he,R,hr,G,hg,B,hb,F,hf,S,hs,C,hc,er,symmetry un hg hr gr,
+    symmetry un hb hg bg,bf,fs,symmetry un hc hs cs,ce⟩
+
+theorem oddCycle (walk : Seven H k t) (color : List α → Bool) :
+    ¬ Proper H k t color := by
+  rintro split
+  obtain ⟨E,he,R,hr,G,hg,B,hb,F,hf,S,hs,C,hc,er,rg,gb,bf,fs,sc,ce⟩ := walk
+  have a := split E he R hr er
+  have b := split R hr G hg rg
+  have c := split G hg B hb gb
+  have d := split B hb F hf bf
+  have e := split F hf S hs fs
+  have f := split S hs C hc sc
+  have g := split C hc E he ce
+  have odd : ∀ a b c d e f g : Bool, a ≠ b → b ≠ c → c ≠ d → d ≠ e → e ≠ f → f ≠ g → g ≠ a → False := by
+    intro a b c d e f g
+    cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;> cases g <;> simp
+  exact odd _ _ _ _ _ _ _ a b c d e f g
+
+#print axioms wedge
+#print axioms noTriangle
+#print axioms sharedAvoid
+#print axioms common
+#print axioms seven
+#print axioms oddCycle
+end Hyper.Pack7.Graph
+
+namespace Hyper.Pack7.Graph
+variable {α : Type} [DecidableEq α] {H : List (List α)}
+variable {k t : Nat} {A B C D : List α}
+
+/-- A small bottleneck on a pivot forces a common point in every triple of
+    edges entering the pivot only through the bottleneck. -/
+theorem traceHelly (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (ha : A ∈ H) (hb : B ∈ H) (hc : C ∈ H) (hd : D ∈ H)
+    (S : List α) (cost : 2*S.length + k ≤ 2*t)
+    (sb : cap A B ⊆ S) (sc : cap A C ⊆ S) (sd : cap A D ⊆ S) :
+    ∃ p, p ∈ B ∧ p ∈ C ∧ p ∈ D := by
+  have av := avoid_of_not (fun h : Bound H t => bad (liftBound h))
+  obtain ⟨E,he,me⟩ := av S (by omega)
+  have len := (un E he).2
+  obtain ⟨F,hf,mf⟩ := av (S ++ E.take (k/2))
+    (by rw [List.length_append,List.length_take]; omega)
+  obtain ⟨G,hg,mg⟩ := av (S ++ E.drop (k/2))
+    (by rw [List.length_append,List.length_drop]; omega)
+  have split : ∀ p ∈ E, p ∈ E.take (k/2) ∨ p ∈ E.drop (k/2) := by
+    intro p hp
+    apply List.mem_append.mp
+    rw [List.take_append_drop]
+    exact hp
+  have usePair (x y : α) (xa : x ∈ A)
+      (hit : ∀ W ∈ [A,B,C,D,E,F,G], x ∈ W ∨ y ∈ W) :
+      y ∈ B ∧ y ∈ C ∧ y ∈ D := by
+    by_cases xs : x ∈ S
+    · have ey := (hit E (by simp)).resolve_left (me x xs)
+      have fy := (hit F (by simp)).resolve_left (mf x (by simp [xs]))
+      have gy := (hit G (by simp)).resolve_left (mg x (by simp [xs]))
+      rcases split y ey with h|h
+      · exact (mf y (by simp [h]) fy).elim
+      · exact (mg y (by simp [h]) gy).elim
+    exact ⟨(hit B (by simp)).resolve_left (fun z => xs (sb (inc.mpr ⟨xa,z⟩))),
+      (hit C (by simp)).resolve_left (fun z => xs (sc (inc.mpr ⟨xa,z⟩))),
+      (hit D (by simp)).resolve_left (fun z => xs (sd (inc.mpr ⟨xa,z⟩)))⟩
+  obtain ⟨x,y,hit⟩ := liftLocal loc [A,B,C,D,E,F,G]
+    (by simp [ha,hb,hc,hd,he,hf,hg]) (by simp) (by simp)
+  rcases hit A (by simp) with h|h
+  · exact ⟨y,usePair x y h hit⟩
+  · exact ⟨x,usePair y x h (fun W hw => (hit W hw).symm)⟩
+
+theorem disjointHelly (un : Uniform H k) (loc : LocalSets H 7)
+    (bad : ¬ TauLE H t) (ha : A ∈ H) (hb : B ∈ H) (hc : C ∈ H) (hd : D ∈ H)
+    (S : List α) (cost : 3*S.length + k ≤ 3*t)
+    (sb : cap A B ⊆ S) (sc : cap A C ⊆ S) (sd : Miss A D) :
+    ∃ p, p ∈ B ∧ p ∈ C ∧ p ∈ D := by
+  have av := avoid_of_not (fun h : Bound H t => bad (liftBound h))
+  have len := (un D hd).2
+  let r := (k+2)/3
+  obtain ⟨E,he,me⟩ := av (S ++ D.take r)
+    (by rw [List.length_append,List.length_take]; unfold r; omega)
+  obtain ⟨F,hf,mf⟩ := av (S ++ (D.drop r).take r)
+    (by rw [List.length_append,List.length_take]; unfold r; omega)
+  obtain ⟨G,hg,mg⟩ := av (S ++ (D.drop r).drop r)
+    (by rw [List.length_append,List.length_drop,List.length_drop]; unfold r; omega)
+  have split : ∀ p ∈ D, p ∈ D.take r ∨ p ∈ (D.drop r).take r ∨ p ∈ (D.drop r).drop r := by
+    intro p hp
+    rw [← List.mem_append,← List.mem_append,List.take_append_drop,List.take_append_drop]
+    exact hp
+  have usePair (x y : α) (xa : x ∈ A)
+      (hit : ∀ W ∈ [A,B,C,D,E,F,G], x ∈ W ∨ y ∈ W) :
+      y ∈ B ∧ y ∈ C ∧ y ∈ D := by
+    have dy := (hit D (by simp)).resolve_left (sd x xa)
+    by_cases xs : x ∈ S
+    · have ey := (hit E (by simp)).resolve_left (me x (by simp [xs]))
+      have fy := (hit F (by simp)).resolve_left (mf x (by simp [xs]))
+      have gy := (hit G (by simp)).resolve_left (mg x (by simp [xs]))
+      rcases split y dy with h|h|h
+      · exact (me y (by simp [h]) ey).elim
+      · exact (mf y (by simp [h]) fy).elim
+      · exact (mg y (List.mem_append_right _ h) gy).elim
+    exact ⟨(hit B (by simp)).resolve_left (fun z => xs (sb (inc.mpr ⟨xa,z⟩))),
+      (hit C (by simp)).resolve_left (fun z => xs (sc (inc.mpr ⟨xa,z⟩))),
+      dy⟩
+  obtain ⟨x,y,hit⟩ := liftLocal loc [A,B,C,D,E,F,G]
+    (by simp [ha,hb,hc,hd,he,hf,hg]) (by simp) (by simp)
+  rcases hit A (by simp) with h|h
+  · exact ⟨y,usePair x y h hit⟩
+  · exact ⟨x,usePair y x h (fun W hw => (hit W hw).symm)⟩
+
+#print axioms disjointHelly
+#print axioms traceHelly
+end Hyper.Pack7.Graph
+
+-- ===== shadow/Trace.lean =====
+/- Erdős 644. [verified] Two-region trace forcing above five sixths.
+   Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 3000000
+namespace Hyper.Shadow
+open Select
+variable {α : Type} [DecidableEq α]
+variable {k t : Nat} {H : List (List α)} {B E L A P : List α}
+
+/-- If the two retained lists have total size at least that needed for the
+query, every choice admits a response with the claimed large trace. -/
+theorem force (un : Uniform H k) (loc : LocalSets H 7) (bad : ¬TauLE H t)
+    (hb : B ∈ H) (he : E ∈ H) (hl : L ∈ H)
+    (good : Miss (cap B E) L) (near : 5*k ≤ 6*t)
+    (inp : Stability.Inputs k t (cap E L).length (cap B E).length (cap B L).length)
+    (an : A.Nodup) (pn : P.Nodup) (ad : A ⊆ D L B E) (px : P ⊆ cap E L)
+    (scope : k + 2*(cap B L).length + 2*A.length ≤ 2*t)
+    (cost : (cap B E).length + k ≤ t + (cap B L).length + A.length + P.length) :
+    ∃ W ∈ H, Miss (cap B E) W ∧ diff (cap L W) B ⊆ A ++ P ∧
+       2*t < k + (cap E L).length + (diff (cap L W) B).length := by
+  have yy := Stability.lowerY inp
+  have zz := (Stability.constraints inp).2
+  have xz := Int.le_trans inp.yz inp.xy
+  have lim := inp.limit
+  have base : k + (cap E L).length ≤ t + (cap B E).length + (cap B L).length := by omega
+  have ⟨bn,_⟩ := un B hb
+  have ⟨en,_⟩ := un E he
+  have ⟨ln,ll⟩ := un L hl
+  have card := (basic ln bn en good).1
+  have ap : A.length ≤ (cap (D L B E) A).length :=
+    an.length_le_of_subset (fun p h => inc.mpr ⟨ad h,h⟩)
+  have pp : P.length ≤ (cap (cap E L) P).length :=
+    pn.length_le_of_subset (fun p h => inc.mpr ⟨px h,h⟩)
+  have ca := sizes (D L B E) A
+  have cp := sizes (cap E L) P
+  have av := avoid_of_not (fun h : Bound H t => bad (liftBound h))
+  obtain ⟨W,hw,m⟩ := av (cap B E ++ diff (D L B E) A ++ diff (cap E L) P)
+    (by simp only [List.length_append]; omega)
+  have my : Miss (cap B E) W := fun p h => m p (by simp only [List.mem_append]; grind)
+  have da : diff (diff (cap L W) B) E ⊆ A := by
+    intro p h
+    have g := m p
+    simp only [List.mem_append,D,inc,indf] at h g
+    grind
+  have dn : (diff (diff (cap L W) B) E).Nodup :=
+    List.filter_sublist.nodup (List.filter_sublist.nodup (nd ln))
+  have capA := dn.length_le_of_subset da
+  refine ⟨W,hw,my,?_,?_⟩
+  · intro p h
+    have g := m p
+    simp only [List.mem_append,D,inc,indf] at h g ⊢
+    grind
+  · apply Nat.lt_of_not_ge
+    intro no
+    exact bad (Pivot.cover un loc hb he hl hw good my base (by omega) no (by omega))
+
+/-- A common pair exclusion and witness edge for every admissible pair of
+retained lists. The sets B,E,L are fixed before those choices. -/
+theorem basis (un : Uniform H k) (loc : LocalSets H 7) (bad : ¬TauLE H t)
+    (hk : 3 ≤ k) (near : 5*k+2 ≤ 6*t) (lim : t ≤ k) :
+    ∃ B ∈ H, ∃ E ∈ H, ∃ L ∈ H, Miss (cap B E) L ∧
+    Stability.Inputs k t (cap E L).length (cap B E).length (cap B L).length ∧
+    k ≤ 3*(cap B E).length ∧
+    ∀ A P : List α, A.Nodup → P.Nodup → A ⊆ D L B E → P ⊆ cap E L →
+        k + 2*(cap B L).length + 2*A.length ≤ 2*t →
+        (cap B E).length + k ≤ t + (cap B L).length + A.length + P.length →
+        ∃ W ∈ H, Miss (cap B E) W ∧ diff (cap L W) B ⊆ A ++ P ∧
+           2*t < k + (cap E L).length + (diff (cap L W) B).length := by
+  obtain ⟨B,hb,L,hl,E,he,g,_,inp⟩ := Pack7.reduction un loc bad hk (.inl near) lim
+  rw [inclen (un L hl).1 (un E he).1] at inp
+  have good : Miss (cap B E) L := swap (turn g)
+  have yy := Stability.lowerY inp
+  refine ⟨B,hb,E,he,L,hl,good,inp,by omega,?_⟩
+  intro A P an pn ad px scope cost
+  exact force un loc bad hb he hl good (by omega) inp an pn ad px scope cost
+
+#print axioms basis
+#print axioms force
+end Hyper.Shadow
+
+-- ===== proof/Small.lean =====
+/- The small exceptional rank. Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 3000000
+namespace S19
+open Stability
+structure Inputs (k t x y z : Int) : Prop where
+  big : k ≥ 3
+  near : k=19 ∧ t=16
+  exclude : ¬(x=11 ∧ y=1 ∧ z=1)
+  limit : t ≤ k
+  xy : x ≥ y
+  yz : y ≥ z
+  nz : z ≥ 0
+  lex : 2*x+y ≤ 2*k-t+1
+  middle : 2*y ≥ 2*t-k ∨ 3*x ≥ 4*t-2*k+1
+  primary : ¬ Fits449 k t x y z
+  ordinary : 2*x > k → x+y+z ≤ t → ∃ a b d : Int,
+    0 ≤ a ∧ a ≤ k+x-t ∧ 2*x+b ≤ 2*k-t+1 ∧ 2*x+d ≤ 2*k-t+1 ∧
+    ¬ Fits882 t x y z a b d
+  targeted : x ≥ 1 → t+ x ≥ k+z+1 → 2*k+1 ≥ t+x+y → ∃ h a b : Int,
+    0 ≤ h ∧ h < x ∧ x ≤ a ∧ a ≤ 2*k+1-t-x-y ∧ 0 ≤ b ∧ h+a+b ≤ k ∧
+    (h+b ≥ x ∨ 2*x+h+b ≤ 2*k-t+1) ∧
+    ¬ Fits449 k t a y h ∧ ¬ Fits2047 k t x y z h a b ∧ ¬ Fits448 k t x y z h a b
+
+variable {k t x y z : Int}
+
+theorem cap (H : Inputs k t x y z) : x < 3*t-2*k+y := by
+  have := H.big
+  have ne := H.exclude
+  have hn := H.near
+  have hl := H.lex
+  have hy := H.yz
+  have hz := H.nz
+  apply Classical.byContradiction
+  intro he
+  obtain ⟨a,b,d,ha,ha1,hb,hd,N⟩ := H.ordinary (by omega) (by omega)
+  apply N
+  apply fit882 <;> omega
+
+theorem lowerY (H : Inputs k t x y z) : 2*y ≥ 2*t-k := by
+  have a0 := H.big
+  have hn := H.near
+  have hl := H.lex
+  have hy := H.yz
+  have hz := H.nz
+  have hp := H.middle
+  have ht := H.limit
+  have cx := cap H
+  apply Classical.byContradiction
+  intro he
+  have hi : 3*x ≥ 4*t-2*k+1 := by omega
+  obtain ⟨h,a,b,h0,h1,a0',a1,b0,all,gap,_,N,_⟩ := H.targeted (by omega) (by omega) (by omega)
+  have el : h+k+b+2*x ≤ 3*t := by omega
+  clear gap
+  apply N
+  apply fit2047 <;> omega
+
+theorem constraints (H : Inputs k t x y z) :
+    z ≤ x+y-3*t+2*k-1 ∧
+    (z ≥ x-k+t ∨ z ≥ 5*t-4*k+x-y+1) := by
+  have hk := H.big
+  have hn := H.near
+  have hl := H.lex
+  have hx := H.xy
+  have hy := H.yz
+  have hz := H.nz
+  have lo := lowerY H
+  have up : z ≤ x+y-3*t+2*k-1 := by
+    apply Classical.byContradiction
+    intro he
+    apply H.primary
+    apply fit449 <;> omega
+  refine ⟨up, ?_⟩
+  by_cases hz0 : z ≥ x-k+t
+  · exact .inl hz0
+  right
+  obtain ⟨h,a,b,h0,h1,a0,a1,b0,all,_,N,_,M⟩ := H.targeted (by omega) (by omega) (by omega)
+  have hsmall : h ≤ 4*k-4*t-x := by
+    apply Classical.byContradiction
+    intro he
+    by_cases yh : y ≥ h
+    · apply N
+      apply fit449 <;> omega
+    have fp : Fits449 k t a h y := by
+      apply fit449 <;> omega
+    exact N (mirror449 fp)
+  apply Classical.byContradiction
+  intro he
+  apply M
+  apply fit448 <;> omega
+
+theorem fail (H : Inputs 19 16 x y z) : False := by
+  have := H.lex
+  have := H.xy
+  have := constraints H
+  omega
+#print axioms fail
+end S19
+
+-- ===== proof/Last19.lean =====
+/- Keven Crick · kevencrick@icloud.com
+   [verified] Five anchors and two final queries at rank nineteen. -/
+set_option maxHeartbeats 4000000
+namespace Hyper.Back
+open Extraction Hyper.CoverH
+variable {α : Type} [DecidableEq α] {H : List (List α)}
+variable {U V W D T : List α}
+
+omit [DecidableEq α] in
+private theorem sole19 {X : List α} {p q : α}
+    (sz : X.length ≤ 1) (a : p ∈ X) (b : q ∈ X) : p = q := by
+  obtain ⟨i,hi,ei⟩ := List.getElem_of_mem a
+  obtain ⟨j,hj,ej⟩ := List.getElem_of_mem b
+  have h : i = j := by omega
+  subst j
+  exact ei.symm.trans ej
+
+private theorem side19 (uw : (cap U W).length ≤ 1) (dv : (cap D V).length ≤ 1)
+    (ut : (cap U T).length ≤ 1) (me : Miss (cap (cap V W) D) T) :
+    ∃ K : α → Prop, Small K 1 ∧
+      ∀ p q, p ∈ U → q ∈ D → q ∈ V → (p ∈ W ∨ q ∈ W) → (p ∈ T ∨ q ∈ T) → K p := by
+  by_cases shared : ∃ i, i ∈ cap (cap V W) D
+  · obtain ⟨i,hi⟩ := shared
+    refine ⟨_, (sizeOfList (cap U T)).weaken (by omega), ?_⟩
+    intro p q hp hq hqv _ hit
+    have h : q = i := sole19 dv (inc.mpr ⟨hq,hqv⟩)
+      (inc.mpr ⟨(inc.mp hi).2,(inc.mp (inc.mp hi).1).1⟩)
+    subst q
+    exact inc.mpr ⟨hp,hit.resolve_right (me i hi)⟩
+  · refine ⟨_, (sizeOfList (cap U W)).weaken (by omega), ?_⟩
+    intro p q hp hq hqv hit _
+    exact inc.mpr ⟨hp,hit.resolve_right (fun hh =>
+      shared ⟨q,inc.mpr ⟨inc.mpr ⟨hqv,hh⟩,hq⟩⟩)⟩
+
+private theorem finish19 {p q : α} {K F G : α → Prop}
+    (gu : Miss (cap U V) W) (gv : Miss (cap U D) V) (gw : Miss (cap U D) W)
+    (mt : Miss (cap U D) T)
+    (side : ∀ p q, p ∈ U → q ∈ D → q ∈ V → (p ∈ W ∨ q ∈ W) → (p ∈ T ∨ q ∈ T) → K p)
+    (sp : ∀ i, i ∈ cap (cap V W) T → F i ∨ G i)
+    (hu : p ∈ U ∨ q ∈ U) (hv : p ∈ V ∨ q ∈ V) (hw : p ∈ W ∨ q ∈ W)
+    (hd : p ∈ D ∨ q ∈ D) (ht : p ∈ T ∨ q ∈ T) :
+    ((p ∈ cap U D ∨ F p ∨ p ∈ cap U V ∨ p ∈ cap D W) ∧
+     (q ∈ cap U D ∨ F q ∨ q ∈ cap U V ∨ q ∈ cap D W)) ∨
+    ((p ∈ cap U D ∨ G p ∨ p ∈ cap D V ∨ K p) ∧
+     (q ∈ cap U D ∨ G q ∨ q ∈ cap D V ∨ K q)) := by
+  have a := gu p
+  have b := gu q
+  have c := gv p
+  have d := gv q
+  have e := gw p
+  have f := gw q
+  have g := mt p
+  have h := mt q
+  have s := side p q
+  have r := side q p
+  have u := sp p
+  have v := sp q
+  clear gu gv gw mt side sp
+  simp only [inc] at *
+  grind
+
+theorem last19 (loc : LocalSets H 7)
+    (hu : U ∈ H) (hv : V ∈ H) (hw : W ∈ H) (hd : D ∈ H) (ht : T ∈ H)
+    (gu : Miss (cap U V) W) (gv : Miss (cap U D) V) (gw : Miss (cap U D) W)
+    (uv : (cap U V).length ≤ 1) (uw : (cap U W).length ≤ 1)
+    (dv : (cap D V).length ≤ 1) (dw : (cap D W).length ≤ 1)
+    (ut : (cap U T).length ≤ 1) (ud : (cap U D).length ≤ 11)
+    (vwt : (cap (cap V W) T).length ≤ 6)
+    (mt : Miss (cap U D) T) (me : Miss (cap (cap V W) D) T) :
+    TauLE H 16 := by
+  apply Classical.byContradiction
+  intro neg
+  obtain ⟨K,hK,side⟩ := side19 uw dv ut me
+  obtain ⟨F,G,hF,hG,sp⟩ := (sizeOfList (cap (cap V W) T)).two
+    (show (0:Int) ≤ 3 by decide) (show (0:Int) ≤ 3 by decide) (by omega)
+  have c1 := (sizeOfList (cap U D)).add (hF.add
+    ((sizeOfList (cap U V)).add (sizeOfList (cap D W))))
+  have c2 := (sizeOfList (cap U D)).add (hG.add
+    ((sizeOfList (cap D V)).add hK))
+  obtain ⟨P,hP,mP⟩ := Extraction.avoid neg (c1.weaken (by omega))
+  obtain ⟨Q,hQ,mQ⟩ := Extraction.avoid neg (c2.weaken (by omega))
+  have mem (X : List α) (h : X ∈ H) : Member H (fun p => p ∈ X) :=
+    ⟨X,h,fun _ => Iff.rfl⟩
+  obtain ⟨p,q,u,v,w,d,t,r,s⟩ :=
+    Extraction.seven loc (mem U hu) (mem V hv) (mem W hw) (mem D hd) (mem T ht) hP hQ
+  rcases finish19 gu gv gw mt side sp u v w d t with ⟨a,b⟩ | ⟨a,b⟩
+  · exact r.elim (mP p a) (mP q b)
+  · exact s.elim (mQ p a) (mQ q b)
+
+#print axioms last19
+end Hyper.Back
+
+-- ===== proof/Select19.lean =====
+/- Erdős #644. A fourth edge at rank 19.
+   Keven Crick · kevencrick@icloud.com -/
+namespace Hyper.Nineteen
+open Pack7
+variable {α : Type} [DecidableEq α] {H : List (List α)} {U V W : List α}
+
+theorem select19 (un : Uniform H 19) (av : Avoid H 16)
+    (hu : U ∈ H) (hv : V ∈ H) (hw : W ∈ H) (good : Miss (cap U V) W)
+    (uv : (cap U V).length = 1) (uw : (cap U W).length = 1)
+    (vw : (cap V W).length = 11) :
+    ∃ D ∈ H, Miss (cap U D) V ∧ Miss (cap U D) W ∧
+      (cap U D).length ≤ 11 ∧ (cap V D).length ≤ 10 := by
+  obtain ⟨du,lu⟩ := un U hu
+  obtain ⟨dv,lv⟩ := un V hv
+  have dims := tripleSizes du dv (un W hw).1 good
+  rw [vw] at dims
+  have sv := sizes V U
+  have vu := inclen dv du
+  obtain ⟨D,hd,miss⟩ := av
+    (cap U V ++ cap U W ++ (one U V W).take 6 ++ (diff V U).take 8)
+    (by simp only [List.length_append,List.length_take]; omega)
+  have a : Miss (cap U V) D := fun p hp => miss p (by simp [hp])
+  have b : Miss (cap U W) D := fun p hp => miss p (by simp [hp])
+  have j : Miss (cap (diff U V) W) D := fun p hp =>
+    b p (inc.mpr ⟨(indf.mp (inc.mp hp).1).1,(inc.mp hp).2⟩)
+  have u : Miss ((one U V W).take 6) D := fun p hp => miss p (by simp [hp])
+  have v : Miss ((diff V U).take 8) D := fun p hp => miss p (by simp [hp])
+  have cu := boundTrace (A:=one U V W) (one_nd W du) (by omega) u
+  have cv := boundTrace (A:=diff V U) (List.filter_sublist.nodup dv) (by omega) v
+  rw [show cap (one U V W) D = cap (diff U V) D from eraseFirst j,eraseFirst a] at cu
+  rw [eraseFirst (swap a)] at cv
+  exact ⟨D,hd,swap (turn a),swap (turn b),by omega,by omega⟩
+
+#print axioms select19
+end Hyper.Nineteen
+
+-- ===== proof/Ask19.lean =====
+/- Keven Crick · kevencrick@icloud.com
+   [verified] A sixteen-point query at rank nineteen.
+-/
+namespace Hyper.Nineteen
+variable {α : Type} [DecidableEq α]
+variable {H : List (List α)} {U V W D : List α}
+
+theorem ask19 (un : Uniform H 19) (av : Avoid H 16)
+    (hu : U ∈ H) (hv : V ∈ H) (_hw : W ∈ H) (hd : D ∈ H)
+    (ud : (cap U D).length ≤ 11)
+    (vw : (cap V W).length = 11)
+    (dv : (cap D V).length ≤ 1) :
+    ∃ T ∈ H, Miss (cap U D) T ∧ Miss (cap (cap V W) D) T ∧
+      (cap (cap V W) T).length ≤ 6 ∧ (cap U T).length ≤ 10 := by
+  obtain ⟨nu,lu⟩ := un U hu
+  have nv : (cap V W).Nodup := Select.nd (un V hv).1
+  have le : (cap (cap V W) D).length ≤ (cap D V).length := by
+    rw [inclen nv (un D hd).1]
+    apply List.Nodup.length_le_of_subset (Select.nd (un D hd).1)
+    intro v h
+    exact inc.mpr ⟨(inc.mp h).1,(inc.mp (inc.mp h).2).1⟩
+  obtain ⟨T,ht,_,mu,mv,up,vp⟩ :=
+    Select.chooseF (X:=[]) (G:=D) (f:=8) (l:=6) av nu nv
+      (by omega) (by omega) (by simp only [List.length_nil]; omega)
+  exact ⟨T,ht,mu,mv,vp,by omega⟩
+
+#print axioms ask19
+end Hyper.Nineteen
+
+-- ===== proof/Rare.lean =====
+/- The only possible profile at (k,t) = (19,16).
+   Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 2000000
+namespace Hyper.Nineteen
+open Pack7 Select
+variable {α : Type} [DecidableEq α] {H : List (List α)} {U V W D : List α}
+
+theorem rare (un : Uniform H 19) (loc : LocalSets H 7) (bad : ¬TauLE H 16) :
+    ∃ U ∈ H, ∃ V ∈ H, ∃ W ∈ H, Miss (cap U V) W ∧
+    (cap V W).length = 11 ∧ (cap U W).length = 1 ∧ (cap U V).length = 1 ∧
+    Early H 11 1 := by
+  have av := avoid_of_not (fun h : Bound H 16 => bad (liftBound h))
+  obtain ⟨U,hu,V,hv,W,hw,good,xy,yz,best⟩ := earliest un av (by decide) (by decide)
+  have mid := middle un loc hu hv hw good xy yz
+  have m : 2*((cap U W).length : Int) ≥ 2*16-19 ∨
+      3*((cap V W).length : Int) ≥ 4*16-2*19+1 := by
+    apply Classical.byContradiction
+    intro h
+    apply bad
+    obtain ⟨S,d,l,hit⟩ := mid
+    exact ⟨S,d,by omega,hit⟩
+  have pos : 0 < (cap V W).length := by omega
+  have g := (tripleSizes (un U hu).1 (un V hv).1 (un W hw).1 good).2.2
+  rw [(un W hw).2] at g
+  have lex := pairBarrier un av best pos hu hw (by omega) (.inl (by omega))
+  have le : (cap V W).length ≤ 16 := by omega
+  have local7 := liftLocal loc
+  by_cases eq : (cap V W).length = 11 ∧ (cap U W).length = 1 ∧ (cap U V).length = 1
+  · rw [eq.1,eq.2.1] at best
+    exact ⟨U,hu,V,hv,W,hw,good,eq.1,eq.2.1,eq.2.2,best⟩
+  exfalso
+  apply S19.fail (x:=(cap V W).length) (y:=(cap U W).length) (z:=(cap U V).length)
+  exact ⟨by decide,by decide,by omega,by decide,by omega,by omega,by omega,by omega,m,
+    no449 un local7 av hu hv hw good,
+    ordinary un local7 av hu hv hw good best le (by decide),
+    targeted un local7 av hu hv hw good best le⟩
+
+theorem tiny (un : Uniform H 19) (av : Avoid H 16) (best : Early H 11 1)
+    (hu : U ∈ H) (hv : V ∈ H) (a : (cap U V).length ≤ 10) :
+    (cap U V).length ≤ 1 := by
+  have := pairBarrier un av best (by decide) hu hv (by omega) (.inr (by omega))
+  omega
+
+theorem other (un : Uniform H 19) (av : Avoid H 16) (best : Early H 11 1)
+    (hv : V ∈ H) (hw : W ∈ H) (hd : D ∈ H)
+    (vw : (cap V W).length = 11) (dv : (cap D V).length ≤ 1) :
+    (cap D W).length ≤ 1 := by
+  have wn := (un W hw).1
+  have a : (cap W D) ⊆ (diff W V ++ cap D V) := by
+    intro i h
+    simp only [inc,indf,List.mem_append] at h ⊢
+    grind
+  have m := (nd wn).length_le_of_subset a
+  rw [List.length_append] at m
+  have p := sizes W V
+  have wv := inclen wn (un V hv).1
+  have dw := inclen wn (un D hd).1
+  have := (un W hw).2
+  exact tiny un av best hd hw (by omega)
+#print axioms rare
+end Hyper.Nineteen
+
+-- ===== proof/Rank19.lean =====
+/- Exceptional rank, complete query proof. Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 1200000
+namespace Hyper.Nineteen
+theorem exactCap {α : Type} [DecidableEq α] {H : List (List α)}
+    (un : Uniform H 19) (loc : LocalSets H 7) : TauLE H 16 := by
+  apply Classical.byContradiction
+  intro bad
+  have av := avoid_of_not (fun h : Bound H 16 => bad (liftBound h))
+  obtain ⟨U,hu,V,hv,W,hw,good,vw,uw,uv,early⟩ := rare un loc bad
+  obtain ⟨D,hd,gv,gw,ud,vd⟩ := select19 un av hu hv hw good uv uw vw
+  have dv := tiny un av early hd hv (by rw [inclen (un D hd).1 (un V hv).1]; exact vd)
+  have dw := other un av early hv hw hd vw dv
+  obtain ⟨T,ht,mt,me,vwt,ut⟩ := ask19 un av hu hv hw hd ud vw dv
+  exact bad (Back.last19 loc hu hv hw hd ht good gv gw (by omega) (by omega) dv dw
+    (tiny un av early hu ht ut) ud vwt mt me)
+#print axioms exactCap
+end Hyper.Nineteen
+
+-- ===== proof/Result.lean =====
+/- Uniform finite and arbitrary-ground-set statements.
+Keven Crick · kevencrick@icloud.com -/
+set_option maxHeartbeats 3000000
+namespace Hyper.Switch13
+open Select Pack7
+variable {α : Type} [DecidableEq α] {H : List (List α)} {k t : Nat}
+
+theorem finite (un : Uniform H k) (loc : LocalSets H 7) (hk : 2 ≤ k)
+    (rate : 16*k ≤ 19*t) : TauLE H t := by
+  by_cases old : (59*k+69+2*(k%2))/70 ≤ t
+  · obtain ⟨X,d,l,h⟩ := Hyper.Round11.unrestricted un loc hk
+    exact ⟨X,d,Nat.le_trans l old,h⟩
+  have ceilt : 70*(t:Int) ≤ 59*(k:Int)+1 := by omega
+  have big : k ≥ 3 := by omega
+  by_cases sk : k = 19
+  · subst k
+    obtain ⟨X,d,l,h⟩ := Nineteen.exactCap un loc
+    exact ⟨X,d,by omega,h⟩
+  have near : 6*t ≥ 5*k+2 := by
+    by_cases hi : 16*k+1 ≤ 19*t
+    · omega
+    by_cases r : k-t ≥ 2 <;> omega
+  have lim : t ≤ k := by omega
+  apply Classical.byContradiction
+  intro bad
+  have av := avoid_of_not (fun h : Bound H t => bad (liftBound h))
+  obtain ⟨C,hc,E,he,B,hb,good,early,inp,wk⟩ := Back.reduction2 un loc bad big (.inl near) lim
+  have base := Front.base inp (by omega)
+  obtain ⟨g,r,f,cc⟩ := Front.existChoice k t (cap E B).length (cap C B).length (cap C E).length
+  obtain ⟨G,hg,gx,gd,gz,cg,hh,ng,fw⟩ := Fwd.close un loc av hb hc he good rfl rfl rfl early base cc bad
+  obtain ⟨l,r',f',cc'⟩ := R11.existChoice k t (cap C B).length (cap E B).length (cap C E).length
+  have back : Back.Base k t (cap C B).length (cap E B).length (cap C E).length :=
+    ⟨base.big,by omega,ceilt,base.xy,base.lo,base.lex,by have := base.up; omega,ng,by omega⟩
+  have bb : Finish.Base k t (cap E B).length (cap C B).length (cap C E).length g l := by
+    have := cc.first
+    have := cc'.first
+    have := base.xy
+    exact ⟨by omega,by omega,by omega,base.xy,base.lex,base.lo,by have := base.up; omega,by omega,by omega,by omega,fw⟩
+  exact reverseStep un loc bad hb hc he hg good gx gd rfl rfl rfl gz cg (by omega) wk back cc' bb
+
+#print axioms finite
+end Hyper.Switch13
+
+theorem erdos644_bound_16_19 {α : Type} {k : Nat} (hk : 2 ≤ k)
+    (H : (α → Prop) → Prop)
+    (rank : ∀ A, H A → ∃ L : List α, L.Nodup ∧ L.length = k ∧ ∀ p, A p ↔ p ∈ L)
+    (local7 : ∀ e : Fin 7 → α → Prop, (∀ i, H (e i)) →
+      ∃ p q : α, ∀ i, e i p ∨ e i q) :
+    ∃ X : List α, X.Nodup ∧ 19 * X.length ≤ 16*k+18 ∧ ∀ A, H A → ∃ p ∈ X, A p := by
+  classical
+  have h : Hyper.Arbitrary.Transversal H ((16*k+18)/19) :=
+    Hyper.Arbitrary.transfer rank local7 (fun _ un loc => Hyper.Switch13.finite un loc hk (by omega))
+  obtain ⟨X,d,l,a⟩ := h
+  exact ⟨X,d,by omega,a⟩
+#print erdos644_bound_16_19
+#print axioms erdos644_bound_16_19

@@ -1,20 +1,20 @@
-# Anti-Vacuity Specification Mutation Audit Summary (`v1.0.0`)
+# Anti-Vacuity Specification Mutation Audit Summary (`v1.1.0`)
 
-- **Target Module:** `repro/lean/Erdos_644_59_70.lean` (`SHA-256: 8a2e31579a5f902f087f85cad72ecc85939d65e6ff8f2035800b46b39873ffb9`, `3,982` lines, pure Lean `4.37.0` `Init`)
-- **Shared Prefix Equivalence:** Lines `11–3,050` are byte-identical (`SHA-256: d465baeea69948005f5e3c7d38a819d15794474f33aa271b9d6cdfb22765c11e`) to the intermediate `27/32` development. Because any prefix mutation that fails elaboration in the prefix file also fails elaboration when lines `3,051–3,982` are appended, surviving prefix mutants of `59/70` form a subset of surviving prefix mutants of `27/32`.
+- **Target Module:** `repro/lean/Erdos_644_16_19.lean` (`SHA-256: 860cef7df39cdccd2cc49c84e37d8a454c83238de0d0a14f8565d95e44f420e4`, `6,139` lines, pure Lean `4.37.0` `Init`)
+- **Shared Prefix Equivalence:** Lines `16–3,987` are byte-identical (`SHA-256: 24ce21114ba654e5af493e1a028176151986bf4a8f4cde8ccd3bed3d0bce9756`) to lines `11–3,982` of the `v1.0.0` (`59/70`) file (`10.5281/zenodo.25382788`), whose lines `11–3,050` are byte-identical (`d465baee…`) to the intermediate `27/32` file. Any prefix mutation failing elaboration in the prefix file also fails when later lines are appended, so prefix survivors of `16/19` are a subset of prefix survivors already cleared in `v1.0.0`.
 
-## 1. Audited Results (`23 / 23` Slices `PASS`, `0` Falsifying / Weakening / Definition Survivors)
+## 1. Audited Results (`28 / 28` Clean Slices `PASS`, `0` Falsifying / Weakening / Definition Survivors)
 
 | Component | Audited Declarations | Clean Slices (`PASS`) | Total Mutants | Falsifying Alarms (`FA`) Killed | Unused-Hyp Weakening (`HW`) Killed | Whole-File Def Mutants Killed | Direct Vacuity Probes (`CLEAR`) | Timeouts / Resource / Errors |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **Round-11 `59/70` delta** (`L3,052–3,982`) | `14` | `7 / 7` | `142` | `24 / 24` | `27 / 27` | `8 / 8` | `19 / 19` | `0 / 0 / 0` |
-| **Shared `27/32` prefix** (`L11–3,050`) | `27` | `16 / 16` | `230` | `42 / 42` | `89 / 89` | `14 / 14` | `53 / 53` | `0 / 0 / 0` |
-| **Combined Tier-1 Audit** | **`41`** | **`23 / 23`** | **`372`** | **`66 / 66`** | **`116 / 116`** | **`22 / 22`** | **`72 / 72`** | **`0 / 0 / 0`** |
+| **Round-13 `16/19` delta** (`L3,988–6,139`) | `5` | `5 / 5` | `63` | `25 / 25` | `15 / 15` | `18 / 18` | `9 / 9` | `0 / 0 / 0` |
+| **Shared `v1.0.0` prefix** (`27/32` + `59/70`) | `41` | `23 / 23` | `372` | `66 / 66` | `116 / 116` | `22 / 22` | `72 / 72` | `0 / 0 / 0` |
+| **Cumulative Tier-1 Audit** | **`46`** | **`28 / 28`** | **`435`** | **`91 / 91`** | **`131 / 131`** | **`40 / 40`** | **`81 / 81`** | **`0 / 0 / 0`** |
 
-- **Audited Round-11 (`59/70`) Declarations (`14`):** All `8` new definitions (`A`, `J`, `K`, `N`, `Split`, `L1`, `L2`, `L4`), `Round11.rounding`, and all `5` public/headline theorems (`Round11.unrestricted`, `Round11.allRanks`, `Arbitrary.round11`, `Arbitrary.round11All`, and `erdos644_bound_59_70`).
-- **Audited Shared Prefix (`27/32`) Declarations (`27`):** Core & arbitrary-family definitions (`Uniform`, `Local`, `Bound`, `Miss`, `Avoid`, `LocalSets`, `TauLE`, `Rank`, `Seven`, `Transversal`, `Sub`, `units`; `14/14` whole-file definition mutants killed) plus key reduction, compactness, transfer, and headline theorems (`avoid_of_not`, `reduction`, `twoEdges`, `close`, `Round10.unrestricted`, `Round10.allRanks`, `collect`, `someEdge`, `finiteWitness`, `toLocal`, `transfer`, `Arbitrary.unrestricted`, `Arbitrary.allRanks`, `erdos644_bound_27_32`, `exception`).
-- **Benign Control Survivors (`41` total, `0` specification gaps):** `18` equivalent `M4a` duplicate-hypothesis controls + `23` `tightness_strengthening` controls (expected benign survivors; zero `FA`, `HW`, or definition-level survivors).
+- **Audited Round-13 (`16/19`) Delta Declarations (`5`):** Core Round-13 definitions `Hyper.Switch13.OK` and `Hyper.Back.Weak` (`18/18` whole-file definition mutants killed) plus the three key/headline theorems `Hyper.Nineteen.exactCap` (`k = 19`), `Hyper.Switch13.finite`, and `erdos644_bound_16_19`.
+- **Benign Control Survivors (`49` cumulative: `8` delta + `41` prefix; `0` specification gaps):** Delta survivors are strictly `2` planted duplicate-hypothesis controls (`M4a`) + `6` `tightness_strengthening` controls; prefix survivors are `18` `M4a` + `23` `tightness_strengthening`. Zero `FA`, `HW`, or definition-level survivors occurred in any audited slice.
 
 ## 2. Explicit Scope Disclosure & Exclusions
 
-- **Not Individually Mutated (Tier-1 Scope):** `162` intermediate internal helper lemmas in the shared `27/32` prefix (`L39–1,851` and `L1,880–2,726`) and `26` intermediate internal Round-11 helper lemmas (`L3,051–3,900`: `base`..`traceH` and `masks`..`close`) were **not** individually mutated. They are exercised transitively as proof dependencies of the mutated definitions and headline theorems; no claim of individual mutant coverage or `"zero gaps"` is made for those unmutated internal helpers.
+- **Ancillary Modules (Unused by `erdos644_bound_16_19`, Not Individually Mutated):** `Hyper.Pack7.Graph` (`L5,420–5,661`) and `Hyper.Shadow` (`L5,662–5,741`, including conditional lemma `Hyper.Shadow.force`) do not enter the proof of `erdos644_bound_16_19` and are excluded from mutation claims.
+- **Intermediate Internal Helpers (Not Individually Mutated — Tier-1 Scope):** Intermediate Round-13 helper lemmas (`L3,989–6,063` outside `OK`/`Weak`) and intermediate prefix helpers (`162` in `27/32` + `26` in `59/70`) are exercised transitively as proof dependencies of the mutated definitions and headline theorems; no claim of individual mutant coverage or `"zero gaps"` is made for those unmutated internal helpers.

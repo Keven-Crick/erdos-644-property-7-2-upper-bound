@@ -1,6 +1,6 @@
 {
  "kind": "recorded_lean_check",
- "note": "Sanitized record of an official Lean 4.37.0 check of repro/lean/Erdos_644_59_70.lean (the checked copy had identical bytes under another file name). Recorded result only; verify_all.py does not re-run anything unless --lean is given.",
+ "note": "Sanitized record of an official Lean 4.37.0 check of repro/lean/Erdos_644_16_19.lean (the checked copy had identical bytes under another file name). Recorded result only; verify_all.py does not re-run anything unless --lean is given.",
  "isa": "aarch64",
  "lean_version": "Lean (version 4.37.0, aarch64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
  "lean_bin_sha256": "0575085986a3f5e80231fe297f710449847b31248919325df4af334b8cd33735",
@@ -10,13 +10,13 @@
   "-M",
   "8192"
  ],
- "file": "Erdos_644_59_70.lean",
- "file_sha256": "8a2e31579a5f902f087f85cad72ecc85939d65e6ff8f2035800b46b39873ffb9",
+ "file": "Erdos_644_16_19.lean",
+ "file_sha256": "860cef7df39cdccd2cc49c84e37d8a454c83238de0d0a14f8565d95e44f420e4",
  "verdict": "PASS",
  "exit_code": 0,
  "errors_count": 0,
  "warnings_count": 0,
- "elapsed_s": 31.984,
+ "elapsed_s": 58.049,
  "theorems": {
   "Extraction.Small.three": [
    "propext",
@@ -38,12 +38,27 @@
    "Classical.choice",
    "Quot.sound"
   ],
+  "Extraction.fiveBoth13": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
   "Extraction.four": [
    "propext",
    "Classical.choice",
    "Quot.sound"
   ],
   "Extraction.seven": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Finish.direct": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Finish.residual": [
    "propext",
    "Classical.choice",
    "Quot.sound"
@@ -79,6 +94,36 @@
    "Quot.sound"
   ],
   "Four.seven": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Front.auxBound": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Front.base": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Front.front": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Front.guards": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Front.shape": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Front.short": [
    "propext",
    "Classical.choice",
    "Quot.sound"
@@ -123,12 +168,135 @@
    "Classical.choice",
    "Quot.sound"
   ],
+  "Hyper.Back.last19": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Back.lower": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Back.prepare16": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Back.reduction2": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Back.twoRefined": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Cover551.close": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
   "Hyper.CoverH.close": [
    "propext",
    "Classical.choice",
    "Quot.sound"
   ],
   "Hyper.CoverH.masks": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Fwd.close": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Fwd.twoRefined": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Nineteen.ask19": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Nineteen.exactCap": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Nineteen.rare": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Nineteen.select19": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Exchange.connected": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Exchange.gap": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Exchange.moved": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Exchange.noCross": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Exchange.trace": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Graph.common": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Graph.disjointHelly": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Graph.noTriangle": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Graph.oddCycle": [
+   "propext"
+  ],
+  "Hyper.Pack7.Graph.seven": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Graph.sharedAvoid": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Graph.traceHelly": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.Graph.wedge": [
    "propext",
    "Classical.choice",
    "Quot.sound"
@@ -253,6 +421,16 @@
    "Classical.choice",
    "Quot.sound"
   ],
+  "Hyper.Pivot.cover": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pivot.switch": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
   "Hyper.Round10.allRanks": [
    "propext",
    "Classical.choice",
@@ -351,7 +529,37 @@
    "Classical.choice",
    "Quot.sound"
   ],
+  "Hyper.Shadow.basis": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Shadow.force": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Switch13.finite": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Switch13.reverseStep": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Switch13.run": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
   "Route.finish": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "S19.fail": [
    "propext",
    "Classical.choice",
    "Quot.sound"
@@ -372,6 +580,11 @@
    "Quot.sound"
   ],
   "Tiny.small": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "erdos644_bound_16_19": [
    "propext",
    "Classical.choice",
    "Quot.sound"
