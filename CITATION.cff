@@ -3,6 +3,7 @@ message: "If you use this manuscript, Lean 4 formalization, or verification kit,
 type: software
 title: "A Four-Test Upper Bound on Transversal Numbers of k-Uniform Hypergraphs with Property (7, 2)"
 version: "1.2.0"
+doi: "10.5281/zenodo.25390600"
 license: CC-BY-4.0
 authors:
   - family-names: "Crick"

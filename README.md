@@ -1,5 +1,7 @@
 # A four-test upper bound on transversal numbers of k-uniform hypergraphs with property (7, 2)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25390600.svg)](https://doi.org/10.5281/zenodo.25390600) · **Zenodo (PDF + archive):** [10.5281/zenodo.25390600](https://zenodo.org/records/25390600) (Concept DOI: [10.5281/zenodo.25382787](https://doi.org/10.5281/zenodo.25382787)) · **Writeup:** [kevencrick.com/p/erdos-644-property-7-2-upper-bound/](https://kevencrick.com/p/erdos-644-property-7-2-upper-bound/)
+
 **Author:** Keven Crick (ORCID: 0009-0005-1705-5205)
 **Version:** 1.2.0 (release candidate). It supersedes version 1.1.0 [6] (https://doi.org/10.5281/zenodo.25384162), which proved ⌈16k/19⌉.
 **All versions (concept DOI):** https://doi.org/10.5281/zenodo.25382787
