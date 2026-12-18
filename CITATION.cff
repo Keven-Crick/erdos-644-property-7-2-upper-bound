@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this manuscript, Lean 4 formalization, or verification kit, please cite it as below."
+type: software
+title: "An Adaptive Sixth-Edge Upper Bound on Transversal Numbers of k-Uniform Hypergraphs with Property (7, 2)"
+version: "1.0.0"
+date-released: "2026-12-18"
+license: CC-BY-4.0
+authors:
+  - family-names: "Crick"
+    given-names: "Keven"
+    email: "kevencrick@icloud.com"
+    orcid: "https://orcid.org/0009-0005-1705-5205"
+    affiliation: "Independent Researcher"
+keywords:
+  - "Erdos Problem 644"
+  - "hypergraph transversals"
+  - "property (7, 2)"
+  - "uniform hypergraphs"
+  - "Lean 4"
+  - "formal verification"

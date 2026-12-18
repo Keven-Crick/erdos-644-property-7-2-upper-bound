@@ -1,0 +1,391 @@
+{
+ "kind": "recorded_lean_check",
+ "note": "Sanitized record of an official Lean 4.37.0 check of repro/lean/Erdos_644_59_70.lean (the checked copy had identical bytes under another file name). Recorded result only; verify_all.py does not re-run anything unless --lean is given.",
+ "isa": "aarch64",
+ "lean_version": "Lean (version 4.37.0, aarch64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
+ "lean_bin_sha256": "0575085986a3f5e80231fe297f710449847b31248919325df4af334b8cd33735",
+ "lean_flags": [
+  "-j",
+  "1",
+  "-M",
+  "8192"
+ ],
+ "file": "Erdos_644_59_70.lean",
+ "file_sha256": "8a2e31579a5f902f087f85cad72ecc85939d65e6ff8f2035800b46b39873ffb9",
+ "verdict": "PASS",
+ "exit_code": 0,
+ "errors_count": 0,
+ "warnings_count": 0,
+ "elapsed_s": 31.984,
+ "theorems": {
+  "Extraction.Small.three": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Extraction.Small.two": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Extraction.avoid": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Extraction.five": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Extraction.four": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Extraction.seven": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Five.blocks": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Five.budget": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Five.masks": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Five.seven": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Five.sharp": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Four.blocks": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Four.seven": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Arbitrary.allRanks": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Arbitrary.exception": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Arbitrary.finiteWitness": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Arbitrary.round11": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Arbitrary.round11All": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Arbitrary.toLocal": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Arbitrary.transfer": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Arbitrary.unrestricted": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.CoverH.close": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.CoverH.masks": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.coreCounts": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.coreRefinement": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.fit": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.goodRefinement": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.hit3": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.improved": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.maximumPair": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.middle": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.no2047": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.no448": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.no449": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.no882": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.now": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.ordinary": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.packSmall": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.pairs": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.quarter": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.querySize": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.reduction": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.solve": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.targeted": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.topTwo": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.traces": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Pack7.unionBound": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round10.allRanks": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round10.twoEdges": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round10.unrestricted": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round11.allRanks": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round11.chooseW": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round11.dBound": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round11.fiveG": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round11.fiveH": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round11.respond": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round11.traceH": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round11.twoRefined": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Round11.unrestricted": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Select.basic": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Select.chooseF": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Select.chooseG": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Select.disjoint": [
+   "propext"
+  ],
+  "Hyper.Select.selectedMembers": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Select.selectedSmall": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Select.selectedValid": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Select.tracePair": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Route.finish": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Stability.profile": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Stability.stability": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Tiny.range": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Tiny.small": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "erdos644_bound_27_32": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "erdos644_bound_59_70": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ]
+ },
+ "date_utc": "2026-12-18"
+}
