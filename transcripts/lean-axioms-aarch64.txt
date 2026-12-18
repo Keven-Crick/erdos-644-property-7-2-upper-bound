@@ -3,8 +3,8 @@
 # This is not a raw stdout capture. Run `python3 -IB repro/verify_all.py --lean <lean>` to obtain a live transcript.
 # Lean (version 4.37.0, aarch64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)
 # lean binary sha256 0575085986a3f5e80231fe297f710449847b31248919325df4af334b8cd33735
-# file Erdos_644_16_19.lean sha256 860cef7df39cdccd2cc49c84e37d8a454c83238de0d0a14f8565d95e44f420e4
-# errors 0  warnings 0  elapsed 58.049 s  theorems 117
+# file Erdos_644_37_44.lean sha256 362d0a6d2fdfa63662cf53729576301cf2f8852f5c352f1cf65a80fbe0c51d7e
+# errors 0  warnings 0  elapsed 91.918 s  theorems 125
 
 'Extraction.Small.three' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Extraction.Small.two' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -22,6 +22,7 @@
 'Five.sharp' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Four.blocks' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Four.seven' depends on axioms: [propext, Classical.choice, Quot.sound]
+'FourTests.impossible' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Front.auxBound' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Front.base' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Front.front' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -44,6 +45,12 @@
 'Hyper.Cover551.close' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Hyper.CoverH.close' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Hyper.CoverH.masks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hyper.Entropy14.anchors' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hyper.Entropy14.petal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hyper.Entropy14.sharpen' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hyper.Fourteen.block' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hyper.Fourteen.build' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hyper.Fourteen.finite' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Hyper.Fwd.close' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Hyper.Fwd.twoRefined' depends on axioms: [propext, Classical.choice, Quot.sound]
 'Hyper.Nineteen.ask19' depends on axioms: [propext, Classical.choice, Quot.sound]
@@ -122,4 +129,5 @@
 'Tiny.small' depends on axioms: [propext, Classical.choice, Quot.sound]
 'erdos644_bound_16_19' depends on axioms: [propext, Classical.choice, Quot.sound]
 'erdos644_bound_27_32' depends on axioms: [propext, Classical.choice, Quot.sound]
+'erdos644_bound_37_44' depends on axioms: [propext, Classical.choice, Quot.sound]
 'erdos644_bound_59_70' depends on axioms: [propext, Classical.choice, Quot.sound]

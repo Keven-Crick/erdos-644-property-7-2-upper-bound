@@ -1,6 +1,6 @@
 {
  "kind": "recorded_lean_check",
- "note": "Sanitized record of an official Lean 4.37.0 check of repro/lean/Erdos_644_16_19.lean (the checked copy had identical bytes under another file name). Recorded result only; verify_all.py does not re-run anything unless --lean is given.",
+ "note": "Sanitized record of an official Lean 4.37.0 check of repro/lean/Erdos_644_37_44.lean (the checked copy had identical bytes under another file name). Recorded result only; verify_all.py does not re-run anything unless --lean is given.",
  "isa": "aarch64",
  "lean_version": "Lean (version 4.37.0, aarch64-unknown-linux-gnu, commit 8ace68f13a4e75a6379035dc8cb6366221ca8c1d, Release)",
  "lean_bin_sha256": "0575085986a3f5e80231fe297f710449847b31248919325df4af334b8cd33735",
@@ -10,13 +10,13 @@
   "-M",
   "8192"
  ],
- "file": "Erdos_644_16_19.lean",
- "file_sha256": "860cef7df39cdccd2cc49c84e37d8a454c83238de0d0a14f8565d95e44f420e4",
+ "file": "Erdos_644_37_44.lean",
+ "file_sha256": "362d0a6d2fdfa63662cf53729576301cf2f8852f5c352f1cf65a80fbe0c51d7e",
  "verdict": "PASS",
  "exit_code": 0,
  "errors_count": 0,
  "warnings_count": 0,
- "elapsed_s": 58.049,
+ "elapsed_s": 91.918,
  "theorems": {
   "Extraction.Small.three": [
    "propext",
@@ -94,6 +94,11 @@
    "Quot.sound"
   ],
   "Four.seven": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "FourTests.impossible": [
    "propext",
    "Classical.choice",
    "Quot.sound"
@@ -204,6 +209,36 @@
    "Quot.sound"
   ],
   "Hyper.CoverH.masks": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Entropy14.anchors": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Entropy14.petal": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Entropy14.sharpen": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Fourteen.block": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Fourteen.build": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "Hyper.Fourteen.finite": [
    "propext",
    "Classical.choice",
    "Quot.sound"
@@ -590,6 +625,11 @@
    "Quot.sound"
   ],
   "erdos644_bound_27_32": [
+   "propext",
+   "Classical.choice",
+   "Quot.sound"
+  ],
+  "erdos644_bound_37_44": [
    "propext",
    "Classical.choice",
    "Quot.sound"

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""verify_all.py: fail-closed verifier for the Erdős #644 (r = 7) 16/19 release kit (version 1.1.0).
+"""verify_all.py: fail-closed verifier for the Erdős #644 (r = 7) 37/44 release kit (version 1.2.0).
 
 Python 3 standard library only. Run from the kit root:
 
@@ -10,7 +10,8 @@ What each label means (a label is printed only for checks that were actually run
 
   STATIC_OK                 SHA-256 manifest of the kit, the pinned SHA-256 of the Lean file,
                             `import Init` as the only import, and a forbidden-token scan of the
-                            whole file (comments included) all pass.
+                            whole file (comments included; only the `Lean.` namespace check is
+                            applied to code with comments and strings removed) all pass.
   RECORDED_DUAL_ISA_OK      The two shipped records of official Lean 4.37.0 checks (x86_64 and
                             aarch64) refer to this exact file, report exit 0 with zero errors and
                             zero warnings, list every required theorem, and every listed theorem
@@ -27,10 +28,10 @@ Overall verdict:
   FAIL                              any check failed (exit 1)
   CONTROLS_FAILED                   a built-in negative control was not rejected (exit 2)
 
-Built-in controls run first, on in-memory mutants: a forbidden token, a second import, a
+Built-in controls run first, on eight in-memory mutants: a forbidden token, a second import, a
 record with a non-standard axiom, a record hiding a failed check behind a PASS verdict,
-a record missing a required theorem, a duplicated theorem line in a transcript, and a
-record of a different file. Each must be rejected, or the verifier refuses to give a verdict.
+a record missing a required theorem, a duplicated theorem line in a transcript, a
+record of a different file, and a use of the `Lean.` namespace in code. Each must be rejected, or the verifier refuses to give a verdict.
 """
 import copy
 import hashlib
@@ -40,23 +41,55 @@ import re
 import subprocess
 import sys
 
-LEAN_FILE = "repro/lean/Erdos_644_16_19.lean"
-LEAN_SHA256 = "860cef7df39cdccd2cc49c84e37d8a454c83238de0d0a14f8565d95e44f420e4"
+LEAN_FILE = "repro/lean/Erdos_644_37_44.lean"
+LEAN_SHA256 = "362d0a6d2fdfa63662cf53729576301cf2f8852f5c352f1cf65a80fbe0c51d7e"
 RECORDS = {"x86_64": "repro/receipts/lean_check_x86_64.json",
            "aarch64": "repro/receipts/lean_check_aarch64.json"}
 LEAN_BIN_SHA256 = {"x86_64": "d42bdbe506509e88ecadfef183c0df6f55ddb4dd0c7a9933cb224000c0688490",
                    "aarch64": "0575085986a3f5e80231fe297f710449847b31248919325df4af334b8cd33735"}
 STANDARD = {"propext", "Classical.choice", "Quot.sound"}
-REQUIRED = ["erdos644_bound_16_19", "Hyper.Switch13.finite", "Hyper.Nineteen.exactCap",
-            "Hyper.Nineteen.rare", "Hyper.Back.last19", "Hyper.Arbitrary.transfer",
-            "erdos644_bound_59_70", "Hyper.Round11.unrestricted",
-            "erdos644_bound_27_32", "Hyper.Arbitrary.exception"]
-EXPECTED_THEOREM_COUNT = 117
+REQUIRED = ["erdos644_bound_37_44", "Hyper.Fourteen.finite", "FourTests.impossible",
+            "Hyper.Fourteen.build", "Hyper.Fourteen.block", "Hyper.Arbitrary.transfer",
+            "erdos644_bound_16_19", "Hyper.Switch13.finite", "Hyper.Nineteen.exactCap",
+            "erdos644_bound_59_70", "erdos644_bound_27_32", "Hyper.Arbitrary.exception"]
+EXPECTED_THEOREM_COUNT = 125
 FORBIDDEN = [r"\bsorry\b", r"\badmit\b", r"native_decide", r"bv_decide", r"implemented_by",
              r"\bextern\b", r"\bunsafe\b", r"\bopaque\b", r"partial\s+def", r"\baxiom\b",
              r"\bmacro\b", r"\belab\b", r"\bsyntax\b", r"\bnotation\b", r"#eval", r"#exit",
              r"run_cmd", r"run_tac", r"\binitialize\b", r"ofReduceBool", r"trustCompiler",
-             r"\bIO\b", r"open\s+Lean", r"\bLean\.", r"\battribute\b", r"debug\.", r"@\[csimp"]
+             r"\bIO\b", r"open\s+Lean", r"\battribute\b", r"debug\.", r"@\[csimp"]
+# Checked on code only (comments and string literals removed), because the file's
+# prose comments use the word "Lean" at the end of a sentence ("... called by Lean.").
+FORBIDDEN_CODE_ONLY = [r"\bLean\."]
+
+
+def strip_comments(text):
+    """Replace Lean comments (nested /- -/ blocks, -- lines) and string literals by spaces,
+    keeping newlines so that line numbers are preserved."""
+    out, i, n, depth = [], 0, len(text), 0
+    while i < n:
+        two = text[i:i + 2]
+        if depth > 0:
+            if two == "/-":
+                depth += 1; out.append("  "); i += 2; continue
+            if two == "-/":
+                depth -= 1; out.append("  "); i += 2; continue
+            out.append("\n" if text[i] == "\n" else " "); i += 1; continue
+        if two == "/-":
+            depth = 1; out.append("  "); i += 2; continue
+        if two == "--":
+            while i < n and text[i] != "\n":
+                out.append(" "); i += 1
+            continue
+        if text[i] == '"':
+            out.append(" "); i += 1
+            while i < n and text[i] != '"':
+                if text[i] == "\\" and i + 1 < n:
+                    out.append("  "); i += 2; continue
+                out.append("\n" if text[i] == "\n" else " "); i += 1
+            out.append(" "); i += 1; continue
+        out.append(text[i]); i += 1
+    return "".join(out)
 
 
 def sha256_file(path):
@@ -74,6 +107,11 @@ def scan_source(text):
         for m in re.finditer(pat, text):
             line = text.count("\n", 0, m.start()) + 1
             bad.append(f"forbidden token {pat!r} at line {line}")
+    code = strip_comments(text)
+    for pat in FORBIDDEN_CODE_ONLY:
+        for m in re.finditer(pat, code):
+            line = code.count("\n", 0, m.start()) + 1
+            bad.append(f"forbidden token {pat!r} in code at line {line}")
     imports = [l.strip() for l in text.splitlines() if l.startswith("import ")]
     if imports != ["import Init"]:
         bad.append(f"imports are {imports}, expected exactly ['import Init']")
@@ -148,20 +186,22 @@ def run_controls(text, records):
         failures.append("forbidden-token mutant accepted")
     if not scan_source("import Init\nimport Lean\n" + text):
         failures.append("extra-import mutant accepted")
+    if not scan_source(text + "\ndef leak : Nat := Lean.versionString.length\n"):
+        failures.append("code-level Lean. mutant accepted")
     base = records["x86_64"]
-    r = copy.deepcopy(base); r["theorems"]["erdos644_bound_16_19"] = ["propext", "sorryAx"]
+    r = copy.deepcopy(base); r["theorems"]["erdos644_bound_37_44"] = ["propext", "sorryAx"]
     if not check_record(r, "x86_64"):
         failures.append("non-standard-axiom record accepted")
     r = copy.deepcopy(base); r["warnings_count"] = 1
     if not check_record(r, "x86_64"):
         failures.append("record hiding a warning behind PASS accepted")
-    r = copy.deepcopy(base); del r["theorems"]["Hyper.Nineteen.exactCap"]
+    r = copy.deepcopy(base); del r["theorems"]["FourTests.impossible"]
     if not check_record(r, "x86_64"):
         failures.append("record missing a required theorem accepted")
     r = copy.deepcopy(base); r["file_sha256"] = "0" * 64
     if not check_record(r, "x86_64"):
         failures.append("record of a different file accepted")
-    line = "'erdos644_bound_16_19' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+    line = "'erdos644_bound_37_44' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
     good = "".join(f"'{n}' depends on axioms: [propext]\n" for n in base["theorems"])
     if not check_transcript(good + line, "control"):
         failures.append("transcript with a duplicated theorem line accepted")
@@ -206,7 +246,7 @@ def main():
         lean = args[i + 1]
     root = os.getcwd()
     if not os.path.exists(os.path.join(root, LEAN_FILE)):
-        print("FAIL: run from the kit root (repro/lean/Erdos_644_16_19.lean not found)")
+        print("FAIL: run from the kit root (repro/lean/Erdos_644_37_44.lean not found)")
         return 1
 
     text = open(os.path.join(root, LEAN_FILE), encoding="utf-8").read()
@@ -216,7 +256,7 @@ def main():
     if failed_controls:
         print("CONTROLS_FAILED:", "; ".join(failed_controls))
         return 2
-    print("controls: 7/7 negative controls rejected as required")
+    print("controls: 8/8 negative controls rejected as required")
 
     problems = []
     # Kit manifest.
