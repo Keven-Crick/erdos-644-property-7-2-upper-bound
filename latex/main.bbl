@@ -1,5 +1,18 @@
 \begin{thebibliography}{10}
 
+\bibitem{agustin2026parity}
+Jonathan Agustin.
+\newblock Maximum transversal numbers for parity hypergraphs with property
+  $(7,2)$.
+\newblock Zenodo, \url{https://doi.org/10.5281/zenodo.25168561}; see also
+  \url{https://doi.org/10.5281/zenodo.25168562}, December 2026.
+
+\bibitem{agustin2026sd}
+Jonathan Agustin.
+\newblock A symmetric difference criterion for two-point transversals.
+\newblock Zenodo, \url{https://doi.org/10.5281/zenodo.25128486}; see also
+  \url{https://doi.org/10.5281/zenodo.25128487}, December 2026.
+
 \bibitem{bloom2026erdos644}
 Thomas~F. Bloom.
 \newblock {Erd\H{o}s} problems --- problem \#644.

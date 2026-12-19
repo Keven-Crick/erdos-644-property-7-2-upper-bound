@@ -56,6 +56,7 @@ The accompanying written notes explain how the four tests are chosen. They do no
 |---|---|---|
 | Fon-Der-Flaass, Kostochka and Woodall (1999) [2] | ⌈7k/8⌉ | 0.875 |
 | Xiang (2026) [3] | ⌊173k/200⌋ + 10 | 0.865 |
+| skyvegetable666 (rev. 671f726) | ⌊11k/13⌋ + 8 | 0.846154 |
 | this work, intermediate (same file) | ⌈27k/32⌉ (`erdos644_bound_27_32`) | 0.84375 |
 | this work, version 1.0.0 [5] (same file) | ⌈(59k + 2(k mod 2))/70⌉ (`erdos644_bound_59_70`) | ≈ 0.8429 |
 | this work, version 1.1.0 [6] (same file) | ⌈16k/19⌉ (`erdos644_bound_16_19`) | ≈ 0.8421 |
@@ -67,7 +68,7 @@ The 37/44 bound is never larger than the 16/19 bound. Its leading coefficient is
 
 Erdős's question asks whether f(k,7) = (3/4 + o(1))k. It remains open; the remaining gap in the leading coefficient is 1/11. The lower bound f(4m,7) ≥ 3m + 1 for m ≥ 10 is due to [2]. For the dependence on the number r of sampled edges as r grows, see [4].
 
-**Priority.** To our knowledge this is the best known unrestricted upper bound for f(k,7). This statement rests on searches of Zenodo, arXiv, GitHub, OEIS and the erdosproblems.com thread on 18 December 2026, which found no smaller published coefficient.
+**Priority.** No smaller unrestricted leading coefficient for f(k,7) was found in dated searches (Zenodo, arXiv, GitHub, OEIS, erdosproblems.com, 2026-12-18); priority is unassessed. Erdős's question whether f(k,7) = (3/4+o(1))k remains open.
 
 **Acknowledgement.** The strategy of minimising an extremal triple of edges, and four early block patterns, follow an argument publicly posted by GitHub user skyvegetable666 in the repository `erdos-644-11-over-13` (revision 671f726), which gives f(k,7) ≤ 11k/13 + 8. The present proof re-derives every implication it uses and is checked end to end in Lean.
 
@@ -147,6 +148,9 @@ Expected live cost: two to three minutes on a recent machine. The recorded runs 
 4. A. V. Kostochka, Transversals in uniform hypergraphs with property (p,2), Combinatorica 22 (2002) 275–285. https://doi.org/10.1007/s004930200013.
 5. K. Crick, An adaptive sixth-edge upper bound on transversal numbers of k-uniform hypergraphs with property (7, 2), version 1.0.0, Zenodo (2026). https://doi.org/10.5281/zenodo.25382788.
 6. K. Crick, An exterior-query upper bound on transversal numbers of k-uniform hypergraphs with property (7, 2), version 1.1.0, Zenodo (2026). https://doi.org/10.5281/zenodo.25384162.
+7. K. Hashimoto, Bounds and exact values for 2-transversals in uniform hypergraphs with property (7,2), Zenodo (2026). https://doi.org/10.5281/zenodo.25224235.
+8. C. Ibáñez Sánchez, Casibus Perplexis: reproducibility audit for three partial results on Erdős problems 167 and 644, Zenodo (2026). https://doi.org/10.5281/zenodo.25323031.
+9. J. Agustin, A symmetric difference criterion for two-point transversals, Zenodo (2026), https://doi.org/10.5281/zenodo.25128486 (see also https://doi.org/10.5281/zenodo.25128487), and Maximum transversal numbers for parity hypergraphs with property (7,2), Zenodo (2026), https://doi.org/10.5281/zenodo.25168561 (see also https://doi.org/10.5281/zenodo.25168562). Cited as related parity-class and lower-bound context only.
 
 ---
 
