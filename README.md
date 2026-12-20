@@ -1,9 +1,9 @@
 # A four-test upper bound on transversal numbers of k-uniform hypergraphs with property (7, 2)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25382787.svg)](https://doi.org/10.5281/zenodo.25382787) · **Zenodo, all versions (concept DOI):** [10.5281/zenodo.25382787](https://doi.org/10.5281/zenodo.25382787) (version 1.2.0: [10.5281/zenodo.25390600](https://doi.org/10.5281/zenodo.25390600)) · **Writeup:** [kevencrick.com/p/erdos-644-property-7-2-upper-bound/](https://kevencrick.com/p/erdos-644-property-7-2-upper-bound/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25382787.svg)](https://doi.org/10.5281/zenodo.25382787) · **Zenodo, all versions (concept DOI):** [10.5281/zenodo.25382787](https://doi.org/10.5281/zenodo.25382787) (version 1.2.0: [10.5281/zenodo.25449552](https://doi.org/10.5281/zenodo.25449552)) · **Writeup:** [kevencrick.com/p/erdos-644-property-7-2-upper-bound/](https://kevencrick.com/p/erdos-644-property-7-2-upper-bound/)
 
 **Author:** Keven Crick (ORCID: 0009-0005-1705-5205)
-**Version:** 1.3.0 (release candidate, December 20, 2026). It supersedes version 1.2.0 [10] (https://doi.org/10.5281/zenodo.25390600), which proved the same theorem with a four-page note.
+**Version:** 1.3.0 (release candidate, December 20, 2026). It supersedes version 1.2.0 [10] (https://doi.org/10.5281/zenodo.25449552), which proved the same theorem with a four-page note.
 **All versions (concept DOI):** https://doi.org/10.5281/zenodo.25382787
 **License:** CC BY 4.0
 **Changes since 1.2.0:** the theorem and the Lean file are unchanged (same SHA-256). New in 1.3.0:
@@ -172,7 +172,7 @@ Expected live cost: two to three minutes on a recent machine. The recorded runs 
 7. K. Hashimoto, Bounds and exact values for 2-transversals in uniform hypergraphs with property (7,2), Zenodo (2026). https://doi.org/10.5281/zenodo.25224235.
 8. C. Ibáñez Sánchez, Casibus Perplexis: reproducibility audit for three partial results on Erdős problems 167 and 644, Zenodo (2026). https://doi.org/10.5281/zenodo.25323031.
 9. J. Agustin, A symmetric difference criterion for two-point transversals, Zenodo (2026), https://doi.org/10.5281/zenodo.25128486 (see also https://doi.org/10.5281/zenodo.25128487), and Maximum transversal numbers for parity hypergraphs with property (7,2), Zenodo (2026), https://doi.org/10.5281/zenodo.25168561 (see also https://doi.org/10.5281/zenodo.25168562). Cited as related parity-class and lower-bound context only.
-10. K. Crick, A four-test upper bound on transversal numbers of k-uniform hypergraphs with property (7, 2), version 1.2.0, Zenodo (2026). https://doi.org/10.5281/zenodo.25390600.
+10. K. Crick, A four-test upper bound on transversal numbers of k-uniform hypergraphs with property (7, 2), version 1.2.0, Zenodo (2026). https://doi.org/10.5281/zenodo.25449552.
 11. K. Crick, Upper bounds on transversal numbers of k-uniform hypergraphs with property (r, 2) for r ∈ {8, 9, 10}, Zenodo (2026). https://doi.org/10.5281/zenodo.25379820.
 
 ---
