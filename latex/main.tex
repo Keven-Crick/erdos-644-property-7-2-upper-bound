@@ -1,6 +1,6 @@
 \documentclass[10pt,letterpaper]{article}
 
-\usepackage[margin=0.85in,top=0.85in,bottom=0.88in,headheight=19pt]{geometry}
+\usepackage[margin=0.9in,top=0.9in,bottom=0.95in,headheight=19pt]{geometry}
 \usepackage[T1]{fontenc}
 \usepackage[utf8]{inputenc}
 \usepackage{lmodern}
@@ -8,8 +8,8 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{tabularx}
+\usepackage{array}
 \usepackage{colortbl}
-\usepackage{graphicx}
 \usepackage{xcolor}
 \usepackage{enumitem}
 \usepackage{caption}
@@ -24,172 +24,438 @@
   urlcolor=NavyAccent,
   pdftitle={A Four-Test Upper Bound on Transversal Numbers of k-Uniform Hypergraphs with Property (7, 2)},
   pdfauthor={Keven Crick},
-  pdfsubject={Erdos Problem 644, Property (7, 2), Hypergraph Transversals, Lean 4}
+  pdfsubject={Erdos Problem 644, Property (7, 2), Hypergraph Transversals, Lean 4, Farkas certificates}
 ]{hyperref}
-\emergencystretch=2.4em
+\emergencystretch=3em
+\setlength{\parskip}{2pt}
 
-% Cohesive colorblind-safe palette
 \definecolor{NavyAccent}{HTML}{1B3B6F}
 \definecolor{TealAccent}{HTML}{0F766E}
 \definecolor{SlateText}{HTML}{334155}
 \definecolor{TintBlue}{HTML}{F0F5FA}
 \definecolor{RowShade}{HTML}{F8FAFC}
 
-% Section formatting
 \titleformat{\section}{\large\bfseries\color{NavyAccent}}{\thesection}{0.7em}{}
 \titleformat{\subsection}{\normalsize\bfseries\color{SlateText}}{\thesubsection}{0.6em}{}
-\titlespacing*{\section}{0pt}{11pt plus 3pt minus 2pt}{4.5pt plus 1pt}
-\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt}
+\titlespacing*{\section}{0pt}{12pt plus 3pt minus 2pt}{5pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt minus 1pt}{3pt plus 1pt}
 
-% Captions
 \captionsetup{font=small,labelfont={bf,color=NavyAccent},skip=5pt}
 
-% Header & footer
 \pagestyle{fancy}
 \fancyhf{}
 \fancyhead[L]{\footnotesize\color{SlateText}\textit{A Four-Test Upper Bound for Property $(7, 2)$ Hypergraphs}}
-\fancyhead[R]{\footnotesize\color{SlateText}v1.2.0 --- December 2026}
+\fancyhead[R]{\footnotesize\color{SlateText}v1.3.0 --- December 2026}
 \fancyfoot[C]{\footnotesize\thepage}
 \renewcommand{\headrulewidth}{0.4pt}
-\renewcommand{\headrule}{\hbox to\headwidth{\color{NavyAccent!35}\leaders\hrule height \headrulewidth\hfill}}
 
-% Theorem environments
 \theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
 \newtheorem{proposition}[theorem]{Proposition}
 \newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \theoremstyle{remark}
 \newtheorem{remark}[theorem]{Remark}
 
-% Callout box
 \newtcolorbox{scopebox}[1]{
-  colback=TintBlue,
-  colframe=NavyAccent!70,
-  fonttitle=\bfseries\small,
-  title={#1},
-  left=8pt,right=8pt,top=5pt,bottom=5pt,
-  boxrule=0.6pt,arc=2pt
+  colback=TintBlue, colframe=NavyAccent!70, fonttitle=\bfseries\small, title={#1},
+  left=7pt,right=7pt,top=4pt,bottom=4pt, boxrule=0.6pt,arc=2pt
 }
+
+\newcommand{\lean}[1]{\nolinkurl{#1}}
+\newcommand{\cH}{\mathcal{H}}
 
 \begin{document}
 
-% Title block
 \thispagestyle{plain}
 \begin{center}
   {\LARGE\bfseries\color{NavyAccent} A Four-Test Upper Bound on Transversal Numbers\\[3pt]
   of $k$-Uniform Hypergraphs with Property $(7, 2)$}\\[10pt]
   {\large\bfseries Keven Crick}\\[3pt]
   {\small Independent Researcher \quad $\cdot$ \quad \texttt{kevencrick@icloud.com} \quad $\cdot$ \quad ORCID: \href{https://orcid.org/0009-0005-1705-5205}{\texttt{0009-0005-1705-5205}}}\\[4pt]
-  {\footnotesize Version \texttt{1.2.0} \quad $\cdot$ \quad December 18, 2026 \quad $\cdot$ \quad Concept DOI: \href{https://doi.org/10.5281/zenodo.25382787}{\texttt{10.5281/zenodo.25382787}} \quad $\cdot$ \quad License: CC-BY-4.0}
+  {\footnotesize Version \texttt{1.3.0} \quad $\cdot$ \quad December 20, 2026 \quad $\cdot$ \quad Concept DOI: \href{https://doi.org/10.5281/zenodo.25382787}{\texttt{10.5281/zenodo.25382787}} \quad $\cdot$ \quad License: CC-BY-4.0}
 \end{center}
-\vspace{4pt}
+\vspace{2pt}
 
 \begin{abstract}
 \noindent
-Let $f(k, 7)$ be the smallest integer $t$ such that every $k$-uniform hypergraph $\mathcal{H}$ in which every selection of at most seven edges admits a $2$-element transversal (property $(7, 2)$, Erd\H{o}s Problem~\#644) satisfies $\tau(\mathcal{H}) \le t$. Superseding version \texttt{1.1.0} (\href{https://doi.org/10.5281/zenodo.25384162}{\texttt{10.5281/zenodo.25384162}}, which certified $\lceil 16k/19 \rceil$) and version \texttt{1.0.0} (\href{https://doi.org/10.5281/zenodo.25382788}{\texttt{10.5281/zenodo.25382788}}), this paper establishes for every integer $k \ge 2$ on an arbitrary (finite or infinite) ground set:
-\begin{equation*}
-f(k, 7) \;\le\; \left\lceil \frac{37k}{44} \right\rceil \qquad \left(\limsup_{k \to \infty} \frac{f(k, 7)}{k} \le \frac{37}{44} \approx 0.840909\right).
-\end{equation*}
-To our knowledge, this improves on version \texttt{1.1.0} by $1/836$ in the leading coefficient, never exceeds $\lceil 16k/19 \rceil$ for any $k \ge 2$, first yields a strict gain at $k = 44$ ($37$ instead of $38$, directly on the equality line $t/k = 37/44$), and remains strictly tighter for every $k \ge 818$. Under the $7$-distinct-edges convention (\texttt{PropRDist}), the bound is $\max(6, \lceil 37k/44 \rceil)$, coinciding with $\lceil 37k/44 \rceil$ for all $k \ge 6$. \textbf{Basis of the new step:} the upgrade from $16/19$ to $37/44$ rests entirely on the pure-core \texttt{Lean~4.37.0} kernel check of a machine-generated $1{,}101$-leaf case analysis closed by $292$ \texttt{omega}-proved linear-arithmetic lemmas (\texttt{FourTests.impossible}, \texttt{maxHeartbeats 20000000}), with no standalone hand proof. The single $13{,}122$-line module (\nolinkurl{repro/lean/Erdos_644_37_44.lean}, \texttt{Init} only, zero \texttt{Mathlib}, zero \texttt{sorry}, zero \texttt{native\_decide}) elaborates cleanly on both \texttt{x86\_64} and \texttt{aarch64} across all $125$ audited theorems using strictly the standard axioms $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$. Erd\H{o}s Problem~\#644's question whether $f(k, 7) = (\frac{3}{4} + o(1))k$ remains open (gap $1/11$).
+Let $f(k,7)$ be the least $t$ such that every $k$-uniform hypergraph in which every selection of at most seven edges has a transversal of size at most two (property $(7,2)$) has a transversal of size at most $t$. Erd\H{o}s Problem~\#644 asks whether $f(k,7)=(\tfrac34+o(1))k$. For every $k\ge 2$ and every family of $k$-sets on an arbitrary, possibly infinite, ground set,
+\[
+  f(k,7)\;\le\;\Big\lceil \tfrac{37k}{44}\Big\rceil ,\qquad \limsup_{k\to\infty} f(k,7)/k \le 37/44\approx 0.840909 .
+\]
+The statement and proof are unchanged from version~1.2.0; this version is the full paper. It gives a complete account of the four-test argument: an extremal triple of edges with empty common intersection, two adaptive responses in each of two orientations, and four cross-orientation tests, each applying property $(7,2)$ to at most seven actual edges. Together these produce $56$ integer linear constraints, eight of them disjunctive, and these constraints are jointly unsatisfiable. That final step is a machine-generated case analysis of $110$ splits and $1{,}101$ leaves closed by $292$ linear lemmas, of which $243$ are used. We present two independent checks of it. (a)~The pure-\texttt{Init} Lean~4.37.0 formalization of the whole theorem, kernel-checked on \texttt{x86\_64} and \texttt{aarch64}, with only the axioms \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. (b)~A new dependency-free C++20 replay that re-encodes the constraints, re-walks the case tree, and refutes every used lemma by an exact integer Farkas certificate. It finds $0$ mismatches in $4{,}343$ lemma hypotheses and $13{,}244$ leaf arguments, needs no branch-and-bound, and gives identical outputs on both architectures and under sanitizers. We also explain why the $r=7$ argument needs adaptive responses, whereas the companion bounds for $r\in\{8,9,10\}$ come from a non-adaptive bin-covering method, and we state precisely what is and is not known about that difference. The remaining gap in the leading coefficient is $37/44-3/4=1/11$. Priority is unassessed.
 \end{abstract}
 
-\section{Introduction, Changes Since \texorpdfstring{\texttt{v1.1.0}}{v1.1.0}, and Bound Progression}
+%=====================================================================
+\section{Introduction}
 \label{sec:intro}
 
-A $k$-uniform hypergraph $\mathcal{H}$ has \emph{property $(7, 2)$} if every selection of at most seven edges admits a transversal of size at most $2$. Erd\H{o}s, Fon-Der-Flaass, Kostochka, and Tuza~\cite{efkt1992} established $f(k, 7) \le \lceil 7k/8 \rceil = 0.8750k$ and posed the question whether $f(k, 7) = (\frac{3}{4} + o(1))k$ (Erd\H{o}s Problem~\#644~\cite{bloom2026erdos644}; see also~\cite{ffkw1999,kostochka2002,xiang2026,hashimoto2026,ibanez2026}; \cite{agustin2026sd,agustin2026parity} are cited strictly as related parity-class and lower-bound context; and~\cite{crick2026r8910} for companion bounds at $r \in \{8, 9, 10\}$).
+A hypergraph $\cH$ is \emph{$k$-uniform} if every edge has exactly $k$ vertices, and it has \emph{property $(r,2)$} if every selection of at most $r$ edges has a transversal of size at most $2$. Write $\tau(\cH)$ for the transversal number and
+\[
+ f(k,r)\;=\;\sup\{\tau(\cH)\;:\;\cH\text{ is $k$-uniform with property }(r,2)\}.
+\]
+Erd\H{o}s, Fon-Der-Flaass, Kostochka and Tuza~\cite{efkt1992} determined $f(k,r)$ for $r\le 6$ and asked whether $f(k,7)=(\frac34+o(1))k$; this is Erd\H{o}s Problem~\#644~\cite{bloom2026erdos644}. Property $(r+1,2)$ implies property $(r,2)$, so $f(k,r)$ is non-increasing in $r$ and every bound for $r=7$ applies to all $r\ge 7$. Fon-Der-Flaass, Kostochka and Woodall~\cite{ffkw1999} proved $f(k,7)\le\lceil 7k/8\rceil$ and showed $f(4m,7)\ge 3m+1$ for $m\ge 10$, so an exact answer of the form $\lceil 3k/4\rceil$ is impossible. Hashimoto~\cite{hashimoto2026} reports $f(4m+1,7)\ge 3m+2$ for $m\ge 1$. For large $r$, Kostochka~\cite{kostochka2002} proved $f(k,r)\le 1.3k/(\sqrt r-o(\sqrt r))$, and complete hypergraphs give lower bounds of order $k/\sqrt r$~\cite{bks2021}.
 
-The extremal-triple minimization strategy and initial four-support patterns inherited from versions \texttt{1.0.0}~\cite{crick2026r7v100} and \texttt{1.1.0}~\cite{crick2026r7v110} draw on the public development by \texttt{skyvegetable666} (\nolinkurl{github.com/skyvegetable666/erdos-644-11-over-13}, revision \texttt{671f726}, slope $11/13 \approx 0.846154$). All required implications are formalized end-to-end in pure \texttt{Lean~4.37.0} (\texttt{Init} only). Table~\ref{tab:ladder} summarizes the bound progression.
+\paragraph{Contributions of this version.} Version~1.2.0~\cite{crick2026r7v120} established $f(k,7)\le\lceil 37k/44\rceil$ in Lean and accompanied it with a four-page note. This version leaves the theorem and its Lean file byte-for-byte unchanged and adds:
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+\item a complete mathematical description of the four-test argument and of the $56$ constraints it produces (Sections~\ref{sec:arch}--\ref{sec:tests});
+\item the structure of the final contradiction as a family of integer Farkas certificates, including the shape of the case tree and a worked certificate (Section~\ref{sec:farkas});
+\item an analysis of why adaptivity is used at $r=7$ but not in the companion bounds for $r\in\{8,9,10\}$, with the method-scoped facts that can be stated precisely (Section~\ref{sec:why});
+\item a second, independent check of the case analysis outside Lean, by a C++20 program that produces exact integer Farkas certificates, with identical results on two instruction-set architectures (Section~\ref{sec:verify}).
+\end{enumerate}
 
-\begin{scopebox}{Changes Since \texttt{v1.1.0} (\texttt{10.5281/zenodo.25384162}) and Scope Boundary}
-\small
-\textbf{Upgrade:} Replaces the \texttt{v1.1.0} bound $\lceil 16k/19 \rceil$ with $\lceil 37k/44 \rceil$ ($k \ge 2$), improving the leading coefficient by $1/836$ with first strict improvement at $k = 44$ ($37$ vs.\ $38$). The \texttt{v1.1.0} Lean file is preserved verbatim inside lines 8--6,146 and extended by $6{,}976$ lines. \textbf{Basis disclosure:} The new step relies entirely on the Lean kernel check of \texttt{FourTests.impossible} (Section~\ref{sec:basis}); no standalone hand proof backs it. \textbf{Priority:} No smaller unrestricted leading coefficient for $f(k,7)$ was found in dated searches (Zenodo, arXiv, GitHub, OEIS, \texttt{erdosproblems.com}, 2026-12-18); priority is unassessed. Erd\H{o}s's question whether $f(k,7) = (3/4+o(1))k$ remains open (gap $1/11$).
-\end{scopebox}
-
-\begin{table}[htbp]
+\begin{table}[t]
 \centering
-\caption{Progression of unrestricted upper bounds on $f(k, 7)$ for $k$-uniform hypergraphs with property $(7, 2)$.}
-\label{tab:ladder}
+\caption{Prior art on $f(k,r)$ relevant to $r=7$, dated December 20, 2026. Rows marked ``not reproduced'' are cited from the literature without independent checking. ``Same file'' means proved in the Lean file of this kit.}
+\label{tab:prior}
 \scriptsize
-\setlength{\tabcolsep}{4.2pt}
-\renewcommand{\arraystretch}{1.15}
-\begin{tabularx}{\textwidth}{@{}llrrX@{}}
+\setlength{\tabcolsep}{3.5pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}p{3.6cm}rX@{}}
 \toprule
-\textbf{Upper Bound on $f(k, 7)$} & \textbf{Leading Slope} & \textbf{Gap to $3/4$} & \textbf{Range} & \textbf{Source / Theorem} \\
+\textbf{Scope} & \textbf{Bound} & \textbf{Slope} & \textbf{Source and status} \\
 \midrule
-$\lceil 7k / 8 \rceil$ & $0.875000$ & $0.125000$ & $k \ge 1$ & EFKT (1992)~\cite{efkt1992}; FFKW (1999)~\cite{ffkw1999} \\
+$r\le 6$ & exact values of $f(k,r)$ & --- & Erd\H{o}s, Fon-Der-Flaass, Kostochka, Tuza (1992)~\cite{efkt1992}; not reproduced \\
 \rowcolor{RowShade}
-$\lfloor 173k / 200 \rfloor + 10$ & $0.865000$ & $0.115000$ & $k \ge 1$ & Xiang (2026)~\cite{xiang2026} \\
-$\lfloor 11k / 13 \rfloor + 8$ & $0.846154$ & $0.096154$ & $k \ge 2$ & \texttt{skyvegetable666} (rev.~\texttt{671f726}) \\
+$r=7$, upper & $\lceil 7k/8\rceil$ & $0.875000$ & Fon-Der-Flaass, Kostochka, Woodall (1999)~\cite{ffkw1999}; not reproduced \\
+$r=7$, upper & $\lfloor 173k/200\rfloor+10$ & $0.865000$ & Xiang (2026)~\cite{xiang2026}, kernel-checked; not reproduced \\
 \rowcolor{RowShade}
-$\lceil 27k / 32 \rceil$ (intermediate) & $0.843750$ & $0.093750$ & $k \ge 2$ & \nolinkurl{erdos644_bound_27_32} (same file) \\
-$\lceil (59k + 2(k \bmod 2)) / 70 \rceil$ & $0.842857$ & $0.092857$ & $k \ge 2$ & \nolinkurl{erdos644_bound_59_70} (\texttt{v1.0.0}~\cite{crick2026r7v100}, same file) \\
+$r=7$, upper & $\lfloor 11k/13\rfloor+8$ & $0.846154$ & public repository \texttt{skyvegetable666/erdos-644-11-over-13}, rev.~\texttt{671f726}~\cite{sky2026}; source of the extremal-triple strategy \\
+$r=7$, upper & $\lceil 27k/32\rceil$, $\lceil (59k+2(k\bmod 2))/70\rceil$, $\lceil 16k/19\rceil$ & $0.842105$ & versions 1.0.0 and 1.1.0~\cite{crick2026r7v100,crick2026r7v110}; same file \\
 \rowcolor{RowShade}
-$\lceil 16k / 19 \rceil$ & $0.842105$ & $0.092105$ & $k \ge 2$ & \nolinkurl{erdos644_bound_16_19} (\texttt{v1.1.0}~\cite{crick2026r7v110}, same file) \\
-\textbf{$\lceil 37k / 44 \rceil$} & \textbf{$0.840909$} & \textbf{$0.090909$} & $k \ge 2$ & \textbf{\nolinkurl{erdos644_bound_37_44}} (\texttt{v1.2.0}, this work) \\
+$r=7$, upper & $\boldsymbol{\lceil 37k/44\rceil}$ & $\mathbf{0.840909}$ & version 1.2.0~\cite{crick2026r7v120} and this paper; same file \\
+$r=7$, lower & $f(4m,7)\ge 3m+1$ $(m\ge 10)$ & $0.75$ & Fon-Der-Flaass, Kostochka, Woodall (1999)~\cite{ffkw1999}; not reproduced \\
+\rowcolor{RowShade}
+$r=7$, lower & $f(4m+1,7)\ge 3m+2$ $(m\ge 1)$ & $0.75$ & Hashimoto (2026)~\cite{hashimoto2026}; not reproduced \\
+$r=8$ & $\lfloor 21k/25\rfloor+2$ & $0.840000$ & Xiang (2026)~\cite{xiang2026}; not reproduced \\
+\rowcolor{RowShade}
+$r=8,9,10$ & $\lfloor 4k/5\rfloor{+}2$, $\lfloor 11k/15\rfloor{+}2$, $\lfloor 17k/25\rfloor{+}2$ & $0.80$, $0.73$, $0.68$ & companion release~\cite{crick2026r8910}, pure-\texttt{Init} Lean \\
+large $r$ & $\le 1.3k/(\sqrt r-o(\sqrt r))$; $\ge(1-o(1))k/(\sqrt r-1)$ & $\Theta(r^{-1/2})$ & Kostochka (2002)~\cite{kostochka2002}; Buci\'c, Kor\'andi, Sudakov (2021)~\cite{bks2021}; not reproduced \\
+\rowcolor{RowShade}
+related & parity classes, audits & --- & \cite{agustin2026sd,agustin2026parity,ibanez2026}; context only \\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\section{Formal Statement, Convention Bridge, and Ancillary Scope}
+Table~\ref{tab:prior} lists the bounds known to us. A dated search on December 20, 2026 (Zenodo, arXiv, Semantic Scholar, OpenAlex, GitHub, \texttt{erdosproblems.com}) found no unrestricted upper bound on $f(k,7)$ with leading coefficient below $37/44$. The search is not exhaustive, and \textbf{priority is unassessed}. Table~\ref{tab:values} compares the explicit bounds at sample ranks.
+
+\begin{table}[t]
+\centering
+\caption{Explicit upper bounds on $f(k,7)$ at sample ranks. This is a comparison of constants, not of fractions of the problem solved. The smallest rank where $\lceil 37k/44\rceil<\lceil 16k/19\rceil$ is $k=44$; the largest tie is $k=817$.}
+\label{tab:values}
+\small
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}rrrrrrrr@{}}
+\toprule
+$k$ & $\lceil 7k/8\rceil$ & $\lfloor\frac{173k}{200}\rfloor{+}10$ & $\lfloor\frac{11k}{13}\rfloor{+}8$ & $\lceil\frac{27k}{32}\rceil$ & $\lceil\frac{59k+2(k\bmod 2)}{70}\rceil$ & $\lceil\frac{16k}{19}\rceil$ & $\lceil\frac{37k}{44}\rceil$ \\
+\midrule
+44 & 39 & 48 & 45 & 38 & 38 & 38 & \textbf{37} \\
+88 & 77 & 86 & 82 & 75 & 75 & 75 & \textbf{74} \\
+440 & 385 & 390 & 380 & 372 & 371 & 371 & \textbf{370} \\
+817 & 715 & 716 & 699 & 690 & 689 & 688 & 688 \\
+818 & 716 & 717 & 700 & 691 & 690 & 689 & \textbf{688} \\
+4400 & 3850 & 3816 & 3731 & 3713 & 3709 & 3706 & \textbf{3700} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%=====================================================================
+\section{Statement, conventions and scope}
 \label{sec:statement}
 
-The definition-unfolded headline theorem \nolinkurl{erdos644_bound_37_44} in \nolinkurl{repro/lean/Erdos_644_37_44.lean} keeps the exact hypothesis signature of \texttt{v1.0.0} and \texttt{v1.1.0}:
-
-\begin{theorem}[Unrestricted Four-Test Bound, \textup{\nolinkurl{erdos644_bound_37_44}}]
+\begin{theorem}[\lean{erdos644_bound_37_44}]
 \label{thm:main}
-Let $\alpha$ be any type, let $k \ge 2$ be an integer, and let $H : (\alpha \to \mathrm{Prop}) \to \mathrm{Prop}$ be a family of sets such that:
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
-  \item (\textbf{Rank $k$}) For every $A$ with $H(A)$, there exists a duplicate-free list $L : \mathrm{List}\,\alpha$ of length $k$ with $\forall p,\; A(p) \leftrightarrow p \in L$.
-  \item (\textbf{Local $(7, 2)$}) For every $e : \mathrm{Fin}\,7 \to (\alpha \to \mathrm{Prop})$ with $\forall i,\; H(e\,i)$, there exist $p, q : \alpha$ (possibly equal) such that $\forall i,\; e\,i\,p \lor e\,i\,q$.
+Let $\alpha$ be any type, $k\ge 2$, and $H:(\alpha\to\mathrm{Prop})\to\mathrm{Prop}$ a family of sets such that
+\begin{enumerate}[leftmargin=1.6em,itemsep=1pt,topsep=2pt]
+\item every $A$ with $H(A)$ is the set of entries of a duplicate-free list of length $k$, and
+\item for every $e:\mathrm{Fin}\,7\to(\alpha\to\mathrm{Prop})$ with $H(e_i)$ for all $i$, there are $p,q\in\alpha$, possibly equal, with $p\in e_i$ or $q\in e_i$ for every $i$.
 \end{enumerate}
-Then there exists a duplicate-free list $X : \mathrm{List}\,\alpha$ hitting every $A$ with $H(A)$ and satisfying
-\begin{equation*}
-44 \cdot |X| \;\le\; 37k + 43, \qquad \text{i.e.,} \qquad |X| \;\le\; \left\lceil \frac{37k}{44} \right\rceil.
-\end{equation*}
+Then there is a duplicate-free list $X$ meeting every $A$ with $H(A)$ and satisfying $44|X|\le 37k+43$, that is, $|X|\le\lceil 37k/44\rceil$.
 \end{theorem}
 
-\begin{remark}[Dominance Chain and Exact Cutoffs]
-Lines 8--6,146 of \nolinkurl{Erdos_644_37_44.lean} reproduce the entire \texttt{v1.1.0} file verbatim, re-proving \nolinkurl{erdos644_bound_27_32}, \nolinkurl{erdos644_bound_59_70}, and \nolinkurl{erdos644_bound_16_19} inside the same module. The bound $\lceil 37k/44 \rceil$ never exceeds $\lceil 16k/19 \rceil$ for any $k \ge 2$, first beats it strictly at $k = 44$ ($37$ vs.\ $38$), also beats it at $k = 63, 82, 88, 101$, and stays strictly tighter for every $k \ge 818$ (last tie $k = 817$).
+The seven positions in (ii) may repeat an edge, so (ii) is property $(7,2)$ in the ``at most seven edges'' form. Under the alternative convention, which requires only that seven \emph{pairwise distinct} edges have a $2$-point transversal, the bound becomes $\max(6,\lceil 37k/44\rceil)$. Indeed, if $\cH$ has at least seven distinct edges, any shorter selection extends to seven distinct edges; otherwise $\tau\le 6$. The two forms agree for $k\ge 6$, and six pairwise disjoint $k$-sets show that the maximum is needed for $k\le 5$. The hypothesis $k\ge 2$ cannot be dropped: two disjoint singletons have property $(r,2)$ for every $r$ and $\tau=2>\lceil 37/44\rceil$.
+
+The FormalConjectures statement of the problem~\cite{formalconjectures} uses \texttt{Hypergraph.subfamilyTransversalBound k 7 2}. Theorem~\ref{thm:main} implies that this quantity is at most $\lceil 37k/44\rceil$: take $H(A)\Leftrightarrow\exists e\in F,\ A=e$, obtain the rank hypothesis from \texttt{Finset.toList}, and apply the FormalConjectures hypothesis to the image of the seven chosen edges. This adapter requires Mathlib and is not part of the pure-\texttt{Init} kit.
+
+\paragraph{What is not claimed.} The paper does not settle Erd\H{o}s's question, does not give a hand proof of the final case analysis (Section~\ref{sec:farkas} explains its structure, and every leaf has a short certificate, but no human-readable argument covering all leaves is offered), and does not claim that $37/44$ is optimal for any method other than the specific four-test constraint system (Remark~\ref{rem:saturation}).
+
+%=====================================================================
+\section{Proof architecture}
+\label{sec:arch}
+
+The Lean file \lean{repro/lean/Erdos_644_37_44.lean} has $13{,}122$ lines and imports only \texttt{Init}. Lines 8--6,146 are the version~1.1.0 development, unchanged; it proves the bounds $27/32$, $59/70$ and $16/19$ and supplies the extraction, extremality and covering lemmas reused below. Lines 6,147--13,122 add the $37/44$ step. The proof has two layers.
+
+\subsection{Layer A: from arbitrary families to finite ones}
+\texttt{Hyper.Arbitrary.finiteWitness} (lines 2,915--2,957) shows by induction on $t$ that if $H$ has no transversal of size $t$, then some finite list $F$ of edges of $H$, with at most $\sum_{j\le t}k^j$ members, already has none. For $t=0$ take one edge. For the step, pick an edge $L$. For each $x\in L$, the subfamily of edges avoiding $x$ has no transversal of size $t$, since otherwise adding $x$ would give one of size $t+1$, so it contains a finite witness $F_x$. Then $F=L::\bigoplus_{x\in L}F_x$ is a witness for $t+1$. \texttt{Hyper.Arbitrary.toLocal} pads selections to length seven, and \texttt{Hyper.Arbitrary.transfer} (lines 2,988--3,003) applies the finite theorem to $F$. No finiteness or countability assumption on $\alpha$ or $H$ is used; \texttt{Classical.choice} supplies decidable equality.
+
+\subsection{Layer B: the finite theorem}
+\texttt{Hyper.Fourteen.finite} (lines 13,079--13,106) proves: if $H$ is a finite $k$-uniform list of edges with property $(7,2)$, $k\ge 2$ and $37k\le 44t$, then $\tau(H)\le t$. If $16k\le 19t$, the inherited bound \texttt{Switch13.finite} applies. The new work is confined to the \emph{residual window}
+\begin{equation}\label{eq:window}
+ 44t\ \ge\ 37k \qquad\text{and}\qquad 19t\ \le\ 16k-1,
+\end{equation}
+which forces $k\ge 3$, $6t\ge 5k+2$ and $t\le k$. The window is nonempty for given $k$ exactly when $\lceil 37k/44\rceil<\lceil 16k/19\rceil$, that is, at the ranks where the new bound improves on the old one: $k=44,63,82,88,101,\dots$, and every $k\ge 818$. For $k\ge 836$ this is automatic, because the interval $[37k/44,16k/19)$ has length $k/836\ge 1$. At all other ranks the theorem reduces to version~1.1.0.
+
+Inside the window, assume $\tau(H)>t$. Then for every set $X$ of at most $t$ vertices there is an edge disjoint from $X$; the proof uses this \emph{avoidance} property to create every auxiliary edge.
+
+\paragraph{The extremal triple and the sun graph.} \texttt{Back.reduction2} (line 4,946) chooses edges $C,E,B$ with $C\cap E\cap B=\emptyset$ that are extremal for a lexicographic order on their pairwise intersections, and records
+\[
+ x=|E\cap B|\ \ge\ y=|C\cap B|\ \ge\ z=|C\cap E|\ \ge 0 .
+\]
+The union $B\cup C\cup E$ splits into three shared atoms $E\cap B$, $C\cap B$, $C\cap E$ and three private atoms $D=B\setminus(C\cup E)$, $U=C\setminus(B\cup E)$, $V=E\setminus(B\cup C)$, of sizes $k-x-y$, $k-y-z$ and $k-x-z$. Since no vertex lies in all three edges, every $2$-point transversal of $\{B,C,E\}$ either takes one point from each of two distinct shared atoms, or takes a point of a shared atom together with a point of the private atom of the edge it misses. These six admissible atom pairs form a sun graph (a triangle on the shared atoms with one pendant edge at each). The same skeleton underlies the companion bounds for $r\in\{8,9,10\}$~\cite{crick2026r8910}; Section~\ref{sec:why} compares how the two developments spend the remaining $r-3$ edges.
+
+%=====================================================================
+\section{The four tests and the constraint system}
+\label{sec:tests}
+
+All quantities below are integers, and every constraint is a conjunct of one of three definitions in namespace \texttt{FourTests} (lines 6,270--6,293). The proof names the conjuncts $u_0,\dots,u_{55}$.
+
+\subsection{Initial constraints \texorpdfstring{$u_0$--$u_9$}{u0-u9}}
+\texttt{Initial k t x y z} collects what extremality and the inherited 7-edge tests give for the triple:
+\begin{gather*}
+ k\ge 3,\quad 44t\ge 37k,\quad 19t\le 16k-1,\quad x\ge y\ge z\ge 0,\\
+ 2x+y\le 2k-t+1,\quad 2y\ge 2t-k,\quad z\le x+y+2k-3t-1,\quad
+ (z\ge x+t-k)\ \vee\ (z\ge 5t-4k+x-y+1).
+\end{gather*}
+The inequality $2x+y\le 2k-t+1$ comes from extremality (\texttt{Inputs.lex}). The bound $2y\ge 2t-k$ is \texttt{Stability.lowerY}. The last two come from \texttt{Stability.constraints}, which rules out the static covering patterns \texttt{Fits449}, \texttt{Fits448} and \texttt{Fits2047} of the inherited development. The disjunction $u_9$ is never used by the final contradiction.
+
+\subsection{Adaptive responses \texorpdfstring{$u_{10}$--$u_{51}$}{u10-u51}}
+\texttt{Hyper.Fourteen.build} (line 12,897) produces two further edges $G$ and $F$:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item $G$ is obtained by avoiding $C\cap B$, the private atom $D$, all but $x-1$ points of $E\cap B$, and all but $g$ points of $C\cap E$, where $g=\max(0,k-t+z-x+1)$ (\texttt{chooseG}). The cost of this avoided set is at most $t$.
+\item $F$ is chosen \emph{after} $G$. It avoids $C\cap B$, the points of $E\cap B$ and $C\cap E$ that $G$ already contains, and further slices whose sizes depend on $|B\cap G|$ (\texttt{chooseF}).
+\end{itemize}
+The choice of $F$ depends on $G$, so $(G,F)$ is a two-level adaptive response. With
+\[
+ (h,c,a,p,q,i,j,o)=\big(|B\cap G|,\ |C\cap G|,\ |V\cap G|,\ |C\cap F|,\ |B\cap F|,\ |E\cap B\cap F|,\ |C\cap E\cap F|,\ |V\cap F|\big),
+\]
+\texttt{Response k t x y z h c a p q i j o} is the conjunction of $21$ linear constraints: range constraints such as $0\le h\le 4(k-t)-x$ and $x\le c\le k-y-z+g$; budget constraints such as $a+h+c\le k$ and $q+p+o\le k$; one disjunction $(j\le g)\vee(j\le y+z+h-t)$; and four strict inequalities, the last of them disjunctive, each stating that a particular $7$-edge test did not produce a transversal of size $t$. A typical one is
+\[
+ 2t\;<\;k+z+i+j+o,
+\]
+obtained from \texttt{Cover551.close}: if it failed, the seven edges $B,C,E,F$ and three edges obtained by avoidance would yield a transversal of size $t$. The response is built in both orientations: $(B,C,E)\mapsto(G,F)$ gives $u_{10}$--$u_{30}$, and the swapped orientation $(B,E,C)\mapsto(I,J)$, with the roles of $x$ and $y$ exchanged, gives $u_{31}$--$u_{51}$. The disjunctive response conjuncts are $u_{19},u_{30},u_{40},u_{51}$.
+
+\subsection{Cross-orientation tests \texorpdfstring{$u_{52}$--$u_{55}$}{u52-u55}}
+\texttt{Hyper.Fourteen.block} (line 13,028) takes a response $G$ from one orientation and an edge $A$ from the other, and shows that \texttt{Blocked k t x y z h a m n e r} holds, with $m=|B\cap A|$, $n=|E\cap A|$, $e=|U\cap A|$ and $r$ an upper bound for $|E\cap C\cap A|$. \texttt{Blocked} is a disjunction of twelve strict linear inequalities in these quantities and the auxiliary terms
+\[
+ v=k-x-z,\quad b=y+a+2g+h+3k-x-4t,\quad w=6t-5k-g,\quad \ell=t-x-(k-y-z)-g-r .
+\]
+The proof is by contradiction. If all twelve inequalities fail, the lemma \texttt{budget} produces integers $w',d\ge 0$. Avoidance then gives a marking edge $W$ (\texttt{mark}) that misses $E\cap B$, $U$, and the points of $C\cap E$ lying in $G$ or $A$. Two $7$-edge tests follow: the charging test \texttt{fiveG}, on $B,C,E,G,W$ and two edges obtained by avoidance, and the pivot test \texttt{Pivot.cover}, on $B,E,A,W$ and further avoidance edges. Together they yield a transversal of size $t$, a contradiction. The edge $W$ depends on both orientations. The test is applied to the four pairs
+\[
+ (G;I),\quad (G;J),\quad (I;G),\quad (I;F),
+\]
+giving $u_{52},u_{53},u_{54},u_{55}$.
+
+\begin{table}[t]
+\centering
+\caption{The constraint system consumed by \texttt{FourTests.impossible}. The eight disjunctive conjuncts split by the case tree are $u_{19},u_{30},u_{40},u_{51}$ (two branches each) and $u_{52}$--$u_{55}$ (twelve branches each).}
+\label{tab:constraints}
+\small
+\begin{tabularx}{\textwidth}{@{}llrX@{}}
+\toprule
+\textbf{Block} & \textbf{Definition} & \textbf{Conjuncts} & \textbf{Origin in the proof} \\
+\midrule
+$u_0$--$u_9$ & \texttt{Initial} & 10 & extremal triple, inherited static tests ($u_9$ unused) \\
+$u_{10}$--$u_{30}$ & \texttt{Response}, orientation 1 & 21 & responses $(G,F)$; $u_{19},u_{30}$ disjunctive \\
+$u_{31}$--$u_{51}$ & \texttt{Response}, orientation 2 & 21 & responses $(I,J)$; $u_{40},u_{51}$ disjunctive \\
+$u_{52}$--$u_{55}$ & \texttt{Blocked} & 4 & cross tests $(G;I),(G;J),(I;G),(I;F)$, twelve disjuncts each \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+The proof then applies \texttt{FourTests.impossible} to the initial constraints, the two responses and the four blocked tests. That lemma shows that the $56$ conjuncts of Table~\ref{tab:constraints} have no common integer solution. None of the three definitions is a hypothesis of Theorem~\ref{thm:main}: each instance is derived inside the proof from actual edges.
+
+%=====================================================================
+\section{The contradiction as a family of Farkas certificates}
+\label{sec:farkas}
+
+\subsection{Shape of the case tree}
+\texttt{FourTests.impossible} (lines 11,515--12,740, run with \texttt{maxHeartbeats 20000000}) destructs the three structures and then splits only the eight disjunctive conjuncts listed in Table~\ref{tab:constraints}. The split order adapts to the branch: a subtree is split further only where needed, and some disjunctions remain unsplit at a leaf. A tree whose internal nodes have arities $2$ and $12$ satisfies $\#\text{leaves}=1+\sum_{\text{nodes}}(\text{arity}-1)$. With $110$ nodes and $1{,}101$ leaves this forces exactly $11$ binary nodes and $99$ twelve-way nodes. Give each leaf the weight $\prod 2$ or $12$ over the split conjuncts that are \emph{not} split on its path. The leaves then partition the full space of disjunct choices exactly when the weights sum to
+\[
+ 2^4\cdot 12^4\;=\;331{,}776,
+\]
+or $663{,}552$ if the unused $u_9$ is counted. The replay of Section~\ref{sec:verify} checks this sum.
+
+Each leaf is closed by \texttt{exact kill$N$ $u_{i_1}\dots u_{i_s}$}, where \texttt{kill$N$} is one of $292$ top-level lemmas (lines 6,295--11,513). Each lemma states that a specific set of linear inequalities over $\mathbb Z$ is unsatisfiable and is proved by \texttt{omega}~\cite{pugh1992omega}. Its hypotheses are named $u_i z_b$, meaning branch $b$ of conjunct $u_i$. $243$ lemmas are used, some at many leaves, and $49$ are unused; across the $292$ lemmas there are $4{,}343$ hypotheses.
+
+\subsection{Integer Farkas certificates}
+Write each hypothesis as $\langle a_i,\xi\rangle\le b_i$ over the integer unknowns $\xi$. Over $\mathbb Z$ a strict inequality $L<R$ is equivalent to $L+1\le R$; after this rewriting every hypothesis is non-strict.
+
+\begin{lemma}[Farkas]
+\label{lem:farkas}
+Let $A\xi\le b$ be a finite system with integer data. If there is $y\in\mathbb Z_{\ge 0}^m$ with $y^{\top}A=0$ and $y^{\top}b<0$, the system has no real solution, hence no integer solution. Conversely, if the system has no real solution, such a $y$ exists (with rational, hence after scaling integer, entries).
+\end{lemma}
+\begin{proof}
+If $A\xi\le b$ and $y\ge 0$, then $0=y^{\top}A\xi\le y^{\top}b<0$, a contradiction. The converse is the affine Farkas lemma~\cite{schrijver1986}.
+\end{proof}
+
+An integer system can be infeasible over $\mathbb Z$ while feasible over $\mathbb R$, and then no Farkas certificate exists and integer reasoning (cuts or branching) is needed. A main finding of the replay is that this never happens here. \emph{Every one of the $243$ used lemmas, after the rewriting $L<R\mapsto L+1\le R$, is already infeasible over $\mathbb Q$, and has an integer Farkas certificate.} Integrality enters only through the $+1$ offsets of the strict inequalities and through the integer constants $+1$ and $-1$ in the definitions, such as $g=k-t+z-x+1$. This is consistent with the fact that the homogenized rational relaxation of the four tests remains feasible at the equality $t/k=37/44$ (Remark~\ref{rem:saturation}); the integer offsets exclude the equality line.
+
+\paragraph{A worked certificate.} \texttt{kill17} has the five hypotheses
+\[
+\begin{array}{lll}
+ u_1:\ 37k-44t\le 0, & u_2:\ 19t-16k\le -1, & u_7:\ 2t-k-2y\le 0,\\[2pt]
+ u_{33}:\ B_h+y+4t-4k\le 0, & u_{52}z_3:\ 2t-k-2B_h\le -1, &
+\end{array}
+\]
+where $B_h=|B\cap I|$ and the last line is the rewritten strict inequality $k+2B_h>2t$. The multipliers $\lambda=(22,44,11,22,11)$ give
+\[
+ k:\ 814-704-11-88-11=0,\quad t:\ -968+836+22+88+22=0,\quad y:\ -22+22=0,\quad B_h:\ 22-22=0,
+\]
+and right-hand side $22\cdot 0+44\cdot(-1)+11\cdot 0+22\cdot 0+11\cdot(-1)=-55<0$. Summing therefore yields $0\le -55$. In words: the disjunct $k+2m>2t$ of the test $(G;I)$, with $m=|B\cap I|$, asks $I$ to meet $B$ in more than $t-k/2$ points. But $u_{33}$ and $2y\ge 2t-k$ give $|B\cap I|\le 4(k-t)-y\le\frac92k-5t$, which is at most $t-k/2$ throughout the window~\eqref{eq:window}.
+
+\begin{remark}[Saturation at $37/44$]
+\label{rem:saturation}
+During the work on version~1.1.0, an exploratory calculation studied a normalized rational relaxation of the four-test constraints, letting $k\to\infty$ with $t/k$ fixed. It was infeasible for every $t/k>37/44$ but remained feasible at $t/k=37/44$. This calculation was not used in any proof. It indicates that $37/44$ is the limit of this particular constraint system: improving the leading coefficient requires new tests, not a finer case analysis of the existing ones.
 \end{remark}
 
-\begin{proposition}[Bridge to \textup{\texttt{FormalConjectures}} and \textup{\texttt{PropRDist}}]
-\label{prop:fc}
-\mbox{}
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=2pt]
-  \item \textup{\textbf{\texttt{FormalConjectures} (\nolinkurl{ErdosProblems/644.lean}, commit \texttt{cf95275a}):}} Via the identical desk mapping as in \texttt{v1.0.0}--\texttt{v1.1.0}, Theorem~\ref{thm:main} implies \textup{\texttt{Hypergraph.subfamilyTransversalBound k 7 2}} $\le \lceil 37k/44 \rceil$ for every $k \ge 2$, and hence $\limsup_{k\to\infty} f(k, 7)/k \le 37/44$ (requiring \textup{\texttt{Mathlib}} and outside our pure-\textup{\texttt{Init}} artifact; does not settle \textup{\texttt{erdos\_644.parts.i}}).
-  \item \textup{\textbf{At-Most-$7$ (\texttt{PropR}) vs.\ $7$-Distinct-Edges (\texttt{PropRDist}):}} Under \textup{\texttt{PropRDist H 7}}, $\tau(H) \le \max(6, \lceil 37k/44 \rceil)$, which coincides with $\lceil 37k/44 \rceil$ for every $k \ge 6$ (since $\lceil 222/44 \rceil = 6$ and $\lceil 185/44 \rceil = 5$).
-\end{enumerate}
+\paragraph{Consequence for formalization.} Since every leaf has an integer Farkas certificate, the $1{,}101$-leaf \texttt{omega} tree could be replaced by a small verified checker that confirms $y\ge 0$, $y^{\top}A=0$ and $y^{\top}b<0$ by evaluation, together with a one-time soundness proof of Lemma~\ref{lem:farkas}. That would remove the raised heartbeat limit and make the Lean proof and the external replay check literally the same certificates. This version does not make that change; the Lean file is unchanged.
+
+%=====================================================================
+\section{Why adaptivity is used at \texorpdfstring{$r=7$}{r=7}, and the non-adaptive bounds for \texorpdfstring{$r\in\{8,9,10\}$}{r in {8,9,10}}}
+\label{sec:why}
+
+All published bounds for $r\in\{7,8,9,10\}$ in Table~\ref{tab:prior} that come from this author start from the same skeleton: an empty-core triple of anchor edges and its sun graph (Section~\ref{sec:arch}). After the three anchors, property $(r,2)$ leaves room for $B=r-3$ further edges in any single test. The developments differ in how these edges are chosen.
+
+\subsection{Depth zero: bin covering with a restart (companion, \texorpdfstring{$r\in\{8,9,10\}$}{r in {8,9,10}})}
+In the companion release~\cite{crick2026r8910}, the anchors come from a two-attempt restart. Each atom of the sun graph is then assigned a fractional distribution over subsets (\emph{masks}) of $B$ bins, such that masks on adjacent atoms of the sun graph always share a bin, and every bin carries at most $ak+O(1)$ points. For each bin $j$, avoidance gives an edge $E_j$ missing the points of bin $j$. These $B$ edges are chosen \emph{non-adaptively}: no $E_j$ depends on another. Applying property $(B+3,2)$ to the three anchors and $E_0,\dots,E_{B-1}$ gives a pair $\{p,q\}$ meeting all of them. Because $\{p,q\}$ meets the anchors, it occupies an adjacent pair of atoms and hence a common bin $j$; but $E_j$ misses that bin, a contradiction. The slopes $4/5$, $11/15$ and $17/25$ are what the companion's tetrahedral cell certificates and integer rounding achieve for $B=5,6,7$.
+
+This method spends the whole budget on one round of independent queries. More bins make the covering easier, so the slope improves as $r$ grows. The following floor holds for the whole family.
+
+\begin{proposition}[Method-scoped floor for static three-anchor covering]
+\label{prop:floor}
+Consider a static $B$-bin covering of the configuration $x=y=0$, $z=(1-a/2)k$, in which the shared atom $C\cap E$ has $(1-a/2)k$ points and the private atom $D$ of $B$ has $k$ points. This configuration lies in the high region of the companion's restart. If every bin carries at most $ak$ points, then
+\[
+ Ba^2+2a-4\ \ge\ 0,\qquad\text{that is,}\qquad a\ \ge\ g(B):=\frac{\sqrt{4B+1}-1}{B}\ \sim\ \frac{2}{\sqrt{r}} .
+\]
 \end{proposition}
+\begin{proof}
+The atoms $C\cap E$ and $D$ are adjacent in the sun graph, so every one of the $(1-a/2)k\cdot k$ pairs across them must share a bin. If bin $j$ holds $p_j$ points of $C\cap E$ and $q_j$ points of $D$, it serves at most $p_jq_j\le (p_j+q_j)^2/4\le a^2k^2/4$ pairs. Summing over the $B$ bins gives $Ba^2k^2/4\ge (1-a/2)k^2$.
+\end{proof}
 
-\section{Basis of the New Step: The Lean Kernel Check Alone}
-\label{sec:basis}
+For $B=4$ this gives $a\ge(\sqrt{17}-1)/4\approx 0.7808$, and for $B=5,6,7$ it gives $0.7165$, $0.6667$ and $0.6265$. The proposition concerns only this static method. It says nothing about $f(k,r)$ itself, and it shows that the static method cannot follow Kostochka's $1.3/\sqrt r$~\cite{kostochka2002} for large $r$ without letting the number of anchors grow.
 
-\textbf{Explicit Epistemic Disclosure:} The step from $16/19$ to $37/44$ rests \emph{entirely} on the pure-core \texttt{Lean~4.37.0} kernel check of \nolinkurl{repro/lean/Erdos_644_37_44.lean}; there is no standalone hand proof of it.
-\begin{enumerate}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
-  \item \textbf{Four Cover Tests from One Configuration (\texttt{Hyper.Fourteen.finite}):} Starting from an extremal empty-core triple and two responses in each orientation (\texttt{Fourteen.build}), the proof applies four cover tests (\texttt{Fourteen.block}), each using at most seven actual edges.
-  \item \textbf{Derived Numerical Constraints:} The inequalities yielded by the four tests are packaged internally into \texttt{FourTests.Initial}, \texttt{FourTests.Response}, \texttt{FourTests.Blocked}, and \texttt{Region}. All four structures are derived from actual edges inside the proof and never appear as hypotheses of Theorem~\ref{thm:main}.
-  \item \textbf{Machine-Generated Contradiction (\texttt{FourTests.impossible}, lines 11,515--12,740):} A machine-generated case split with $1{,}101$ leaves, each closed by one of $292$ linear-arithmetic lemmas \texttt{kill0}--\texttt{kill291} proved by Lean's \texttt{omega} decision procedure ($49$ unused), elaborated under \texttt{maxHeartbeats 20000000} with no external solver calls.
-  \item \textbf{Contrast with an Earlier Exploratory Z3 Relaxation:} During \texttt{v1.1.0} development, an exploratory rational Z3 relaxation stayed feasible at exact equality $t/k = 37/44$ and was explicitly not reported as a bound. The present proof is an exact integer argument on actual hypergraph edges checked inside Lean's kernel, covering the equality line $t/k = 37/44$ directly (first strict gain at $k = 44$, $t = 37$).
-\end{enumerate}
+\subsection{Depth two plus coupling: the four tests (\texorpdfstring{$r=7$}{r=7})}
+At $r=7$ only $B=4$ further edges fit into a test. No formalized static development goes below $7/8$, the slope of the classical bound~\cite{ffkw1999}, for $B=4$. The four-test argument spends the same four slots differently:
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item \emph{Global extremality} of the anchor triple replaces the restart. It forbids any other triple with a smaller intersection profile, which yields the static exclusions in $u_6$--$u_9$.
+\item \emph{Two-level responses.} $F$ is chosen after $G$ and avoids exactly the points that $G$ already covers in $E\cap B$ and $C\cap E$. The information gained from $G$ thus shrinks the set that $F$ must avoid. A non-adaptive bin cover has to pay for these points in every bin.
+\item \emph{Cross-orientation coupling.} The marking edge $W$ in each \texttt{Blocked} test is chosen after responses from \emph{both} orientations are known. Each of the two tests inside \texttt{Blocked} uses its seven slots on edges whose overlaps with the anchors are already constrained by $u_{10}$--$u_{51}$.
+\end{itemize}
+The resulting inequalities are linear in many more unknowns ($20$ integers in \texttt{impossible}) than the five or six of a static cell certificate, and their case analysis is what reaches $37/44$. Table~\ref{tab:mech} summarizes the comparison.
 
-\begin{remark}[Ancillary Modules Not Used by \textup{\nolinkurl{erdos644_bound_37_44}}]
-\nolinkurl{Erdos_644_37_44.lean} includes three ancillary developments (\texttt{Hyper.Entropy14}, \texttt{Hyper.Pack7.Graph}, and \texttt{Hyper.Shadow} / \texttt{Hyper.Pack7.Exchange}) that are elaborated and axiom-checked during compilation but are \textbf{not used} in the proof of \nolinkurl{erdos644_bound_37_44}. Both \texttt{Hyper.Entropy14} and \texttt{Hyper.Shadow.force} are conditional lemmas and are not presented as standalone results.
+\begin{table}[t]
+\centering
+\caption{Two mechanisms on the same skeleton. ``Depth'' counts how many rounds of edge choices depend on earlier auxiliary edges.}
+\label{tab:mech}
+\small
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+ & \textbf{Static bin covering (companion)} & \textbf{Four tests (this paper)} \\
+\midrule
+Anchors & two-attempt restart & globally extremal empty-core triple \\
+Auxiliary edges & $B=r-3$ avoiding edges, one per bin, independent & $G\to F$ and $I\to J$ (depth two), then $W$ per cross test \\
+Tests per contradiction & one test with $r$ edges & four cross tests, each with two $7$-edge tests, plus the response tests \\
+Certificate & LP over tetrahedral cells, integer rounding & $56$ linear constraints, $1{,}101$-leaf case split, Farkas certificates \\
+Proved slopes & $4/5,\ 11/15,\ 17/25$ for $r=8,9,10$ & $37/44$ for $r=7$ (hence for all $r\ge 7$) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{What is and is not established about the difference}
+Because $f(k,r)$ is non-increasing in $r$, the bound $37/44$ also holds for $r\in\{8,9,10\}$, but there it is weaker than the companion slopes $4/5$, $11/15$ and $17/25$. In this sense the adaptive machinery ``stalls'' for $r\ge 8$: it was designed for exactly seven-edge tests, and its constraints $u_{10}$--$u_{55}$ encode tests with exactly four auxiliary slots. Adapting it to $r=8$ would mean re-deriving every response and blocking test with one more slot and redoing the case analysis. That has not been done, and nothing in this paper predicts how much it would gain. Conversely, it is \emph{not} established that the static method is stuck at $7/8$ for $B=4$. The following example shows that one natural candidate for such a barrier does not hold.
+
+\begin{remark}[A boundary point that is not a barrier]
+\label{rem:boundary}
+Normalize $k=1$ and take the static configuration $x=0$, $y=z=h$ with $\frac14\le h\le\frac12$: the atom $E\cap B$ is empty, $C\cap B$ and $C\cap E$ have size $h$, and the private atoms $V$ and $D$ have size $1-h$. Only three sun pairs have both atoms nonempty: $(C\cap B,C\cap E)$, $(C\cap B,V)$ and $(C\cap E,D)$. The private atom $U$ of $C$, of size $1-2h$, is adjacent only to the empty atom $E\cap B$ and needs no bin. With bins $\{0,1,2,3\}$, put $C\cap B$ on mask $\{0,1,2\}$ and spread $V$ over the singletons $\{0\},\{1\},\{2\}$ with weights $q_0,q_1,q_2$; put $\beta$ of $C\cap E$ on $\{1,3\}$ and $h-\beta$ on $\{2,3\}$, and put $\gamma$ of $D$ on $\{3\}$ and $1-h-\gamma$ on $\{1,2\}$. All masks on adjacent atoms intersect. Choosing
+\[
+ \gamma=q_0=\tfrac{3-2h}{5},\qquad q_1=\tfrac{1+h}{5}-\beta,\qquad q_2=\tfrac{1-4h}{5}+\beta,\qquad \tfrac{4h-1}{5}\le\beta\le\tfrac{1+h}{5},
+\]
+makes every bin load equal to $\tfrac35(1+h)$, which is below $\tfrac12+h$ for $h>\tfrac14$. For instance, at $h=3/8$ the load is $0.825<7/8$. At the restart threshold $h=(2-a)/3$ the condition $\tfrac35(1+h)\le a$ reads $a\ge 5/6$, so this point forces only $a\ge 5/6$. Whether some other configuration forces $7/8$ for static covering with $B=4$ is open; no such claim is made here.
 \end{remark}
 
-\section{Machine Verification and Anti-Vacuity Audit}
+The sound summary is the following. The static method's proved slopes improve with the number of bins and are bounded below by Proposition~\ref{prop:floor}. At $r=7$ the only formalized argument below $7/8$ uses two-level responses and cross-orientation coupling. That argument is limited by Remark~\ref{rem:saturation}, and it has not been extended to $r\ge 8$.
+
+%=====================================================================
+\section{Verification}
 \label{sec:verify}
 
-The standalone pure-core \texttt{Lean~4.37.0}~\cite{moura2021lean4} module \nolinkurl{repro/lean/Erdos_644_37_44.lean} (SHA-256 \texttt{362d0a6d\ldots}, $13{,}122$ lines, \texttt{import Init} only, $0$ \texttt{sorry}, $0$ \texttt{admit}, $0$ \texttt{native\_decide}, $0$ custom axioms) was independently verified across two architectures:
-\begin{itemize}[leftmargin=1.6em,itemsep=2pt,topsep=3pt]
-  \item \textbf{Dual-ISA Kernel Elaboration:} \texttt{x86\_64-unknown-linux-gnu} ($131\,\mathrm{s}$) and \texttt{aarch64-unknown-linux-gnu} ($92\,\mathrm{s}$) both exit \texttt{0} under \texttt{lean -j 1} (peak RSS not recorded) with $0$ errors, $0$ warnings, and byte-identical \texttt{\#print axioms} output across all $125$ audited theorems (including \texttt{erdos644\_bound\_37\_44}, \texttt{Fourteen.finite}, and inherited \texttt{16/19}, \texttt{59/70}, and \texttt{27/32} theorems), using strictly $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$. Per-theorem axiom summaries in \texttt{transcripts/} are reconstructed from the run records (not raw stdout captures; live replay emits raw stdout).
-  \item \textbf{Fail-Closed Verifier (\nolinkurl{repro/verify_all.py}):} Runs $8/8$ built-in failing negative controls before checking manifest hashes, static token hygiene, and recorded receipts, emitting \nolinkurl{PASS_STATIC_AND_RECORDED} (live Lean not run) in default mode and \nolinkurl{PASS_STATIC_RECORDED_AND_LIVE} only after live Lean~\texttt{4.37.0} elaboration via \texttt{-{}-lean}.
-  \item \textbf{Tier-1 Anti-Vacuity Mutation Audit (\nolinkurl{mutant-triage/README.md}):} Extending the inherited \texttt{v1.1.0} audit ($46$ declarations, $435$ mutants, $81/81$ probes clear), all $9$ Tier-1 declarations of the new $37/44$ part (\texttt{Initial}, \texttt{Response}, \texttt{Blocked}, \texttt{impossible}, \texttt{Region}, \texttt{Fourteen.build}, \texttt{Fourteen.block}, \texttt{Fourteen.finite}, and \texttt{erdos644\_bound\_37\_44}) underwent deterministic specification mutation across $6$ slices: $84$ mutants ($73$ killed, $9$ survived, $2$ unresolved at the $480\,\mathrm{s}$ per-mutant time limit: \texttt{Response} $2 \to 1$ and \texttt{Blocked} $1 \to 0$, neither killed nor survived, no conclusion drawn), with $27/30$ falsifying-alarm mutants killed ($27/28$ decided; sole survivor is a harmless slack internal inequality in \texttt{Region}, changing no public statement; $0$ untriaged falsifying alarms), $33/33$ hypothesis-weakening mutants killed, $17/20$ definition mutants killed, and $30/30$ completed direct vacuity probes clear ($0$ triggered; $1$ \texttt{Fourteen.block} probe incomplete at wall limit). Cumulatively across $55$ Tier-1 declarations: $519$ mutants ($459$ killed, $58$ survived, $2$ unresolved; falsifying $118/121$, hypothesis-weakening $164/164$, definition $57/60$) and $111/111$ completed vacuity probes clear. The $292$ \texttt{kill} lemmas, intermediate helpers, and ancillary modules were not individually mutated; correctness of the $37/44$ step rests on the Lean kernel check.
+\subsection{Layer (a): the Lean 4 kernel check}
+The file (SHA-256 \texttt{362d0a6d\ldots 1d7e}) uses only the \texttt{Init} prelude. It contains no \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{axiom}, \texttt{extern}, \texttt{implemented\_by}, \texttt{unsafe}, macro or notation declarations. It was checked with the official Lean~4.37.0 release binaries (\texttt{lean -j 1 -M 8192}): on \texttt{x86\_64} in $131\,$s and on \texttt{aarch64} in $92\,$s, each with exit code $0$, zero errors and zero warnings. All $125$ theorems audited with \texttt{\#print axioms}, including \lean{erdos644_bound_37_44}, \lean{Hyper.Fourteen.finite}, \lean{FourTests.impossible}, \lean{Hyper.Fourteen.build}, \lean{Hyper.Fourteen.block} and \lean{Hyper.Arbitrary.transfer}, depend only on \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The kit's \lean{repro/verify_all.py} (Python standard library only) runs eight built-in negative controls before checking the manifest, the pinned file hash, the import line, a forbidden-token scan, and the two shipped receipts.
+
+A mutation test checks against vacuity. In the new part, 84 mutants of nine declarations gave 73 killed, 9 survived and 2 unresolved at the time limit. Eight of the survivors are expected by design: two duplicate-hypothesis controls, and six mutants that weaken a conclusion or strengthen a hypothesis and so remain true. The ninth makes one bound in the internal invariant \texttt{Region} strict; that bound has slack, and the change affects no public statement. All 33 hypothesis-weakening mutants were killed, and all 30 completed vacuity probes stayed clear. Cumulatively over the inherited and new parts there were 519 mutants and 111 completed probes, with no surviving hypothesis-weakening mutant. The $292$ \texttt{kill} lemmas themselves were not mutated; Layer~(b) addresses them directly.
+
+\subsection{Layer (b): an independent replay of the case analysis outside Lean}
+\lean{repro/replay/unified644_replay.cpp} is a single ISO C++20 program of 1{,}303 lines with no dependencies beyond the standard library. It contains its own SHA-256 and its own arbitrary-precision integers and rationals. Given the Lean file, it performs four checks.
+\begin{enumerate}[leftmargin=1.5em,itemsep=1pt,topsep=2pt]
+\item \textbf{Independent encoding.} It builds the $56$ conjuncts $u_0$--$u_{55}$, with $2$ branches for $u_9,u_{19},u_{30},u_{40},u_{51}$ and $12$ for $u_{52}$--$u_{55}$, from its own transcription of \texttt{Initial}, \texttt{Response} and \texttt{Blocked}. Strict inequalities are rewritten as $L+1\le R$.
+\item \textbf{Lemma statements.} It parses all $292$ \texttt{kill} lemmas and checks that each hypothesis \texttt{u$i$z$b$} is, after normalization, the same linear inequality as branch $b$ of its own $u_i$.
+\item \textbf{Case tree.} It walks the \texttt{rcases} tree of \texttt{impossible} by indentation. It checks that each split has the right arity, that no conjunct is split twice on a path, and that every leaf argument names the conjunct and branch active on that path. It checks that the leaf weights sum to $331{,}776$ and that the tree ends exactly before \texttt{\#print axioms impossible}.
+\item \textbf{Certificates.} For every used lemma it runs an exact Phase-I simplex over $\mathbb Q$ to find a Farkas vector. It scales the vector to integers and re-checks $y\ge 0$, $y^{\top}A=0$ and $y^{\top}b<0$ in exact integer arithmetic, independently of the solver. A bounded integer branch-and-bound fallback exists for lemmas that are feasible over $\mathbb Q$; it was never invoked.
+\end{enumerate}
+The program also checks the integer comparisons quoted in Section~\ref{sec:intro} for $2\le k\le 100{,}000$, and it runs three negative controls that must fail:
+(NC1) deleting $u_1$ ($44t\ge 37k$) from \texttt{kill0} must make the system feasible;
+(NC2) adding $1$ to one entry of a valid certificate must cause rejection;
+(NC3) deleting the last leaf of the tree must be detected.
+Its summary digest is the SHA-256 of all counters together with the SHA-256 of the concatenated certificates.
+
+Each run compiles the program twice, once with \texttt{g++ -std=c++20 -O3 -Wall -Wextra -Werror} (no \texttt{-march}) and once with \texttt{-O1 -g -fsanitize=address,undefined -fno-sanitize-recover=all}, and requires the two outputs to be identical. Table~\ref{tab:replay} gives the results.
+
+\begin{table}[t]
+\centering
+\caption{Replay results. Both architectures produced identical output objects. The digests are abbreviated here; the full values are in \texttt{repro/receipts/farkas\_replay\_*.json}.}
+\label{tab:replay}
+\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Quantity} & \texttt{x86\_64} & \texttt{aarch64} \\
+\midrule
+Compiler & GCC 13.3.0 & GCC 13.3.0 \\
+Run time, \texttt{-O3} / sanitized build (s) & $0.784$ / $14.53$ & $0.417$ / $208.23$ \\
+\texttt{-O3} output $=$ sanitized output & yes & yes \\
+\texttt{kill} lemmas parsed; hypotheses; algebraic mismatches & $292$; $4{,}343$; $0$ & $292$; $4{,}343$; $0$ \\
+\texttt{rcases} nodes; leaves; leaf-argument checks; mismatches & $110$; $1{,}101$; $13{,}244$; $0$ & $110$; $1{,}101$; $13{,}244$; $0$ \\
+Covered disjunct combinations (with $u_9$) & $331{,}776$ ($663{,}552$) & $331{,}776$ ($663{,}552$) \\
+Used / unused lemmas & $243$ / $49$ & $243$ / $49$ \\
+Pure Farkas refutations; branch-and-bound; failures & $243$; $0$; $0$ & $243$; $0$; $0$ \\
+Controls NC1, NC2, NC3 & pass & pass \\
+Certificate digest & \texttt{177ec200\ldots 2c51} & \texttt{177ec200\ldots 2c51} \\
+Summary digest & \texttt{31b3880c\ldots 6d39d} & \texttt{31b3880c\ldots 6d39d} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{What each layer covers}
+Layer~(a) covers the entire theorem. Layer~(b) covers only the arithmetic core: that the constraints $u_0$--$u_{55}$, as transcribed, are jointly unsatisfiable over $\mathbb Z$, and that the Lean case tree and lemma statements match that system exactly. Layer~(b) does not check that the constraints follow from actual edges (Layer~A, \texttt{build}, \texttt{block} and the inherited lemmas); that rests on the Lean kernel alone. The two layers are not fully independent. The replay reads the lemma statements and the tree from the Lean file, and its transcription of the three definitions was written from the same source. What it adds is an executable check, with no shared code, that a different reasoning method (exact linear algebra in place of \texttt{omega}) refutes the same $243$ systems, and that the tree partitions the disjunct space. The shipped source differs from the source that was run only in one comment line, which was reworded; both hashes are given in the receipts.
+
+%=====================================================================
+\section{Reproducibility}
+\label{sec:repro}
+
+From the kit root:
+\begin{verbatim}
+sha256sum --strict -c SHA256SUMS
+python3 -IB repro/verify_all.py                     # static checks + shipped receipts
+python3 -IB repro/verify_all.py --lean /path/to/lean-4.37.0/bin/lean
+g++ -std=c++20 -O3 -Wall -Wextra -Werror repro/replay/unified644_replay.cpp -o replay
+./replay repro/lean/Erdos_644_37_44.lean replay-out.json
+python3 -IB repro/verify_all.py --compare-replay replay-out.json
+\end{verbatim}
+The live Lean check needs an 8\,GiB memory allowance and takes about two to three minutes. The replay needs a C++20 compiler and runs in under one second at \texttt{-O3}. The option \texttt{--compare-replay} checks that a fresh replay output equals the output stored in both shipped replay receipts. No network access or third-party package is needed for any step.
+
+%=====================================================================
+\section{Limitations and open problems}
+\label{sec:limits}
+\begin{itemize}[leftmargin=1.4em,itemsep=1pt,topsep=2pt]
+\item \textbf{The gap.} $\tfrac34 k-O(1)\le f(k,7)\le\lceil\tfrac{37}{44}k\rceil$, with the lower bound from~\cite{ffkw1999,hashimoto2026}. The coefficient gap is $1/11$. Measured as constants only, $37/44$ closes $3/11$ of the distance from $7/8$ to $3/4$. Erd\H{o}s's question remains open.
+\item \textbf{No hand proof of the case analysis.} The structure in Section~\ref{sec:farkas} and the certificates make each leaf checkable by hand, but no conceptual argument covering all $1{,}101$ leaves is given.
+\item \textbf{Limit of the four tests.} By Remark~\ref{rem:saturation}, a further gain needs new tests or responses, most likely near the symmetric profiles $x\approx y$ at which the rational relaxation is tight.
+\item \textbf{Static versus adaptive.} Whether the static method can go below $7/8$ at $B=4$, and how much adaptive responses would gain for $r\in\{8,9,10\}$, are open (Section~\ref{sec:why}).
+\item \textbf{Priority} is unassessed; the dated search in Section~\ref{sec:intro} is not exhaustive.
 \end{itemize}
 
-\section{Conclusion}
-Version \texttt{1.2.0} establishes and kernel-verifies in pure \texttt{Lean~4.37.0} (\texttt{Init} only) that every $k$-uniform hypergraph ($k \ge 2$, finite or infinite) with property $(7, 2)$ satisfies $f(k, 7) \le \lceil 37k/44 \rceil$, resting transparently on the kernel check of \texttt{FourTests.impossible} while leaving Erd\H{o}s's asymptotic $3/4$ question open (gap $1/11$).
+\paragraph{Acknowledgement.} The strategy of minimizing an extremal triple and four early blocking patterns follow an argument publicly posted by GitHub user \texttt{skyvegetable666}~\cite{sky2026}. Every implication used here is re-derived and checked in Lean.
 
 {\footnotesize
 \bibliographystyle{plain}

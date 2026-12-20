@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""verify_all.py: fail-closed verifier for the Erdős #644 (r = 7) 37/44 release kit (version 1.2.0).
+"""verify_all.py: fail-closed verifier for the Erdős #644 (r = 7) 37/44 release kit (version 1.3.0).
 
 Python 3 standard library only. Run from the kit root:
 
     python3 -IB repro/verify_all.py                      # static checks + recorded results
     python3 -IB repro/verify_all.py --lean /path/to/lean # also a live Lean 4.37.0 compile
+    python3 -IB repro/verify_all.py --compare-replay out.json
+                                                         # also compare a fresh C++20 replay output
 
 What each label means (a label is printed only for checks that were actually run):
 
@@ -17,6 +19,15 @@ What each label means (a label is printed only for checks that were actually run
                             zero warnings, list every required theorem, and every listed theorem
                             depends only on propext, Classical.choice and Quot.sound.
                             These are RECORDS of earlier runs; nothing is re-run by this check.
+  REPLAY_RECEIPTS_OK        The pinned SHA-256 of repro/replay/unified644_replay.cpp matches, and
+                            the two shipped C++20 replay receipts (x86_64 and aarch64) refer to
+                            this Lean file and this source, report PASS with identical -O3 and
+                            sanitized outputs, have identical outputs on both architectures, and
+                            report the exact expected counts (292 lemmas, 0 mismatches, 110 splits,
+                            1,101 leaves, 331,776 combinations, 243 Farkas refutations, 0 failures,
+                            all three replay controls passed).
+  REPLAY_MATCH_OK           (only with --compare-replay) the given output file of a fresh replay run
+                            equals the output stored in the shipped receipts.
   LIVE_LEAN_OK              (only with --lean) The given Lean binary reports version 4.37.0,
                             compiles the file with exit 0, no error or warning, no sorryAx, and
                             every `#print axioms` line names only standard axioms, including all
@@ -28,10 +39,11 @@ Overall verdict:
   FAIL                              any check failed (exit 1)
   CONTROLS_FAILED                   a built-in negative control was not rejected (exit 2)
 
-Built-in controls run first, on eight in-memory mutants: a forbidden token, a second import, a
-record with a non-standard axiom, a record hiding a failed check behind a PASS verdict,
-a record missing a required theorem, a duplicated theorem line in a transcript, a
-record of a different file, and a use of the `Lean.` namespace in code. Each must be rejected, or the verifier refuses to give a verdict.
+Built-in controls run before any other check, on nine in-memory mutants: a forbidden token, a second import, a
+receipt with a non-standard axiom, a receipt hiding a failed check behind a PASS verdict,
+a receipt missing a required theorem, a duplicated theorem line in a transcript, a
+receipt of a different file, a use of the `Lean.` namespace in code, and a replay receipt
+reporting one leaf-argument mismatch. Each must be rejected, or the verifier refuses to give a verdict.
 """
 import copy
 import hashlib
@@ -53,6 +65,18 @@ REQUIRED = ["erdos644_bound_37_44", "Hyper.Fourteen.finite", "FourTests.impossib
             "erdos644_bound_16_19", "Hyper.Switch13.finite", "Hyper.Nineteen.exactCap",
             "erdos644_bound_59_70", "erdos644_bound_27_32", "Hyper.Arbitrary.exception"]
 EXPECTED_THEOREM_COUNT = 125
+REPLAY_SRC = "repro/replay/unified644_replay.cpp"
+REPLAY_SRC_SHA256 = "350cdbb0b2241dc6db367a902f86160c8b08abdd8c09903e889d6e108b2f035e"
+REPLAY_RECEIPTS = {"x86_64": "repro/receipts/farkas_replay_x86_64.json",
+                   "aarch64": "repro/receipts/farkas_replay_aarch64.json"}
+REPLAY_EXPECTED = {"defined_kill_theorems": 292, "used_kill_theorems": 243,
+                   "unused_kill_theorems": 49, "kill_params_checked": 4343,
+                   "kill_param_algebraic_mismatches": 0, "rcases_nodes": 110,
+                   "leaf_nodes": 1101, "leaf_arg_checks": 13244, "leaf_arg_mismatches": 0,
+                   "covered_active_combinations": 331776,
+                   "covered_total_with_unused_u9": 663552, "tree_clean_end": True,
+                   "proved_pure_rational_farkas": 243, "proved_integer_branch_and_bound": 0,
+                   "failed_kills": 0, "total_farkas_certs_verified": 243}
 FORBIDDEN = [r"\bsorry\b", r"\badmit\b", r"native_decide", r"bv_decide", r"implemented_by",
              r"\bextern\b", r"\bunsafe\b", r"\bopaque\b", r"partial\s+def", r"\baxiom\b",
              r"\bmacro\b", r"\belab\b", r"\bsyntax\b", r"\bnotation\b", r"#eval", r"#exit",
@@ -122,13 +146,13 @@ def check_record(rec, isa):
     """Return a list of problems in one recorded Lean check."""
     bad = []
     if rec.get("isa") != isa:
-        bad.append(f"{isa}: record isa is {rec.get('isa')!r}")
+        bad.append(f"{isa}: receipt isa is {rec.get('isa')!r}")
     if "version 4.37.0" not in str(rec.get("lean_version", "")):
         bad.append(f"{isa}: Lean version is not 4.37.0")
     if rec.get("lean_bin_sha256") != LEAN_BIN_SHA256.get(isa):
         bad.append(f"{isa}: Lean binary sha256 does not match the official {isa} 4.37.0 release")
     if rec.get("file_sha256") != LEAN_SHA256:
-        bad.append(f"{isa}: record refers to a different file")
+        bad.append(f"{isa}: receipt refers to a different file")
     if rec.get("verdict") != "PASS" or rec.get("exit_code") != 0:
         bad.append(f"{isa}: recorded verdict/exit is {rec.get('verdict')}/{rec.get('exit_code')}")
     if rec.get("errors_count") != 0 or rec.get("warnings_count") != 0:
@@ -144,6 +168,33 @@ def check_record(rec, isa):
     for name, axs in th.items():
         if not isinstance(axs, list) or not set(axs) <= STANDARD:
             bad.append(f"{isa}: {name} depends on {axs}")
+    return bad
+
+
+def check_replay_receipt(rec, isa):
+    """Return a list of problems in one C++20 replay receipt."""
+    bad = []
+    if rec.get("isa") != isa:
+        bad.append(f"replay {isa}: receipt isa is {rec.get('isa')!r}")
+    if rec.get("lean_file_sha256") != LEAN_SHA256:
+        bad.append(f"replay {isa}: receipt refers to a different Lean file")
+    if rec.get("replay_source_sha256_shipped") != REPLAY_SRC_SHA256:
+        bad.append(f"replay {isa}: receipt refers to a different replay source")
+    if rec.get("verdict") != "PASS" or rec.get("o3_and_sanitized_outputs_identical") is not True:
+        bad.append(f"replay {isa}: verdict/parity is {rec.get('verdict')}/"
+                   f"{rec.get('o3_and_sanitized_outputs_identical')}")
+    out = rec.get("output")
+    if not isinstance(out, dict) or out.get("all_pass") is not True:
+        return bad + [f"replay {isa}: output missing or all_pass is not true"]
+    ft = out.get("fourtests_replay", {})
+    for key, want in REPLAY_EXPECTED.items():
+        if ft.get(key) != want:
+            bad.append(f"replay {isa}: {key} is {ft.get(key)!r}, expected {want!r}")
+    controls = out.get("controls", {})
+    if len(controls) != 3 or not all(v is True for v in controls.values()):
+        bad.append(f"replay {isa}: controls {controls}")
+    if out.get("arithmetic_bounds", {}).get("all_ok") is not True:
+        bad.append(f"replay {isa}: arithmetic checks did not all pass")
     return bad
 
 
@@ -179,7 +230,7 @@ def check_transcript(text, isa):
     return bad
 
 
-def run_controls(text, records):
+def run_controls(text, records, replays):
     """Each in-memory mutant must be rejected. Returns a list of controls that were NOT rejected."""
     failures = []
     if not scan_source(text + "\ntheorem t : False := by sorry\n"):
@@ -191,20 +242,23 @@ def run_controls(text, records):
     base = records["x86_64"]
     r = copy.deepcopy(base); r["theorems"]["erdos644_bound_37_44"] = ["propext", "sorryAx"]
     if not check_record(r, "x86_64"):
-        failures.append("non-standard-axiom record accepted")
+        failures.append("non-standard-axiom receipt accepted")
     r = copy.deepcopy(base); r["warnings_count"] = 1
     if not check_record(r, "x86_64"):
-        failures.append("record hiding a warning behind PASS accepted")
+        failures.append("receipt hiding a warning behind PASS accepted")
     r = copy.deepcopy(base); del r["theorems"]["FourTests.impossible"]
     if not check_record(r, "x86_64"):
-        failures.append("record missing a required theorem accepted")
+        failures.append("receipt missing a required theorem accepted")
     r = copy.deepcopy(base); r["file_sha256"] = "0" * 64
     if not check_record(r, "x86_64"):
-        failures.append("record of a different file accepted")
+        failures.append("receipt of a different file accepted")
     line = "'erdos644_bound_37_44' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
     good = "".join(f"'{n}' depends on axioms: [propext]\n" for n in base["theorems"])
     if not check_transcript(good + line, "control"):
         failures.append("transcript with a duplicated theorem line accepted")
+    r = copy.deepcopy(replays["x86_64"]); r["output"]["fourtests_replay"]["leaf_arg_mismatches"] = 1
+    if not check_replay_receipt(r, "x86_64"):
+        failures.append("replay receipt with a leaf-argument mismatch accepted")
     return failures
 
 
@@ -237,13 +291,17 @@ def live_lean(lean, path):
 
 def main():
     args = sys.argv[1:]
-    lean = None
-    if "--lean" in args:
-        i = args.index("--lean")
-        if i + 1 >= len(args):
-            print("usage: python3 -IB repro/verify_all.py [--lean /path/to/lean]")
-            return 2
-        lean = args[i + 1]
+    usage = "usage: python3 -IB repro/verify_all.py [--lean /path/to/lean] [--compare-replay out.json]"
+    opts = {}
+    for flag in ("--lean", "--compare-replay"):
+        if flag in args:
+            i = args.index(flag)
+            if i + 1 >= len(args):
+                print(usage)
+                return 2
+            opts[flag] = args[i + 1]
+    lean = opts.get("--lean")
+    fresh_replay = opts.get("--compare-replay")
     root = os.getcwd()
     if not os.path.exists(os.path.join(root, LEAN_FILE)):
         print("FAIL: run from the kit root (repro/lean/Erdos_644_37_44.lean not found)")
@@ -251,12 +309,14 @@ def main():
 
     text = open(os.path.join(root, LEAN_FILE), encoding="utf-8").read()
     records = {isa: json.load(open(os.path.join(root, p), encoding="utf-8")) for isa, p in RECORDS.items()}
+    replays = {isa: json.load(open(os.path.join(root, p), encoding="utf-8"))
+               for isa, p in REPLAY_RECEIPTS.items()}
 
-    failed_controls = run_controls(text, records)
+    failed_controls = run_controls(text, records, replays)
     if failed_controls:
         print("CONTROLS_FAILED:", "; ".join(failed_controls))
         return 2
-    print("controls: 8/8 negative controls rejected as required")
+    print("controls: 9/9 negative controls rejected as required")
 
     problems = []
     # Kit manifest.
@@ -296,6 +356,28 @@ def main():
         print("FAIL:", "; ".join(problems))
         return 1
     print("RECORDED_DUAL_ISA_OK (records of earlier official runs; not re-run here)")
+
+    if sha256_file(os.path.join(root, REPLAY_SRC)) != REPLAY_SRC_SHA256:
+        problems.append("replay source sha256 differs from the pinned value")
+    for isa in REPLAY_RECEIPTS:
+        problems += check_replay_receipt(replays[isa], isa)
+    if replays["x86_64"].get("output") != replays["aarch64"].get("output"):
+        problems.append("replay outputs differ between x86_64 and aarch64")
+    if problems:
+        print("FAIL:", "; ".join(problems))
+        return 1
+    print("REPLAY_RECEIPTS_OK (shipped C++20 replay receipts; not re-run here)")
+
+    if fresh_replay is not None:
+        try:
+            fresh = json.load(open(fresh_replay, encoding="utf-8"))
+        except Exception as e:
+            print(f"FAIL: cannot read replay output {fresh_replay}: {e}")
+            return 1
+        if fresh != replays["x86_64"]["output"]:
+            print("FAIL: fresh replay output differs from the shipped receipts")
+            return 1
+        print("REPLAY_MATCH_OK (fresh replay output equals the shipped receipts)")
 
     if lean is None:
         print("live Lean: NOT RUN (pass --lean /path/to/lean-4.37.0/bin/lean to run it)")

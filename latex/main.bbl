@@ -16,8 +16,15 @@ Jonathan Agustin.
 \bibitem{bloom2026erdos644}
 Thomas~F. Bloom.
 \newblock {Erd\H{o}s} problems --- problem \#644.
-\newblock \url{https://www.erdosproblems.com/644} (accessed December 18, 2026),
+\newblock \url{https://www.erdosproblems.com/644} (accessed December 20, 2026),
   2026.
+
+\bibitem{bks2021}
+Matija Buci{\'c}, D{\'a}niel Kor{\'a}ndi, and Benny Sudakov.
+\newblock Covering graphs by monochromatic trees and {Helly}-type results for
+  hypergraphs.
+\newblock Combinatorica 41 (2021); \url{https://arxiv.org/abs/1902.05055},
+  2021.
 
 \bibitem{crick2026r7v100}
 Keven Crick.
@@ -33,17 +40,18 @@ Keven Crick.
 \newblock Zenodo v1.1.0, \url{https://doi.org/10.5281/zenodo.25384162},
   December 2026.
 
+\bibitem{crick2026r7v120}
+Keven Crick.
+\newblock A four-test upper bound on transversal numbers of $k$-uniform
+  hypergraphs with property $(7, 2)$.
+\newblock Zenodo v1.2.0, \url{https://doi.org/10.5281/zenodo.25390600},
+  December 2026.
+
 \bibitem{crick2026r8910}
 Keven Crick.
 \newblock Upper bounds on transversal numbers of $k$-uniform hypergraphs with
   property $(r, 2)$ for $r \in \{8, 9, 10\}$.
 \newblock Zenodo, \url{https://doi.org/10.5281/zenodo.25379820}, December 2026.
-
-\bibitem{moura2021lean4}
-Leonardo de~Moura and Sebastian Ullrich.
-\newblock The {Lean~4} theorem prover and programming language.
-\newblock In {\em Automated Deduction -- CADE 28}, Lecture Notes in Computer
-  Science, pages 625--635. Springer, 2021.
 
 \bibitem{efkt1992}
 Paul Erd\H{o}s, Dmitry~G. Fon-Der-Flaass, Alexandr~V. Kostochka, and Zsolt
@@ -55,6 +63,12 @@ Paul Erd\H{o}s, Dmitry~G. Fon-Der-Flaass, Alexandr~V. Kostochka, and Zsolt
 Dmitry~G. Fon-Der-Flaass, Alexandr~V. Kostochka, and Douglas~R. Woodall.
 \newblock Transversals in uniform hypergraphs with property $(7, 2)$.
 \newblock {\em Discrete Mathematics}, 207(1--3):277--284, 1999.
+
+\bibitem{formalconjectures}
+{Google DeepMind}.
+\newblock Formal conjectures: {Lean} formalizations of open conjectures.
+\newblock \url{https://github.com/google-deepmind/formal-conjectures}, file
+  \texttt{FormalConjectures/ErdosProblems/644.lean}, 2026.
 
 \bibitem{hashimoto2026}
 Katsutoshi Hashimoto.
@@ -72,6 +86,22 @@ Carlos Ib{\'a}{\~n}ez~S{\'a}nchez.
 Alexandr~V. Kostochka.
 \newblock Transversals in uniform hypergraphs with property $(p, 2)$.
 \newblock {\em Combinatorica}, 22(2):275--285, 2002.
+
+\bibitem{pugh1992omega}
+William Pugh.
+\newblock A practical algorithm for exact array dependence analysis.
+\newblock {\em Communications of the ACM}, 35(8):102--114, 1992.
+
+\bibitem{schrijver1986}
+Alexander Schrijver.
+\newblock {\em Theory of Linear and Integer Programming}.
+\newblock Wiley, Chichester, 1986.
+
+\bibitem{sky2026}
+{skyvegetable666}.
+\newblock erdos-644-11-over-13.
+\newblock GitHub repository, revision \texttt{671f726},
+  \url{https://github.com/skyvegetable666/erdos-644-11-over-13}, 2026.
 
 \bibitem{xiang2026}
 Chucheng Xiang.

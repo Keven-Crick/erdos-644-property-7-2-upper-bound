@@ -1,12 +1,17 @@
 # A four-test upper bound on transversal numbers of k-uniform hypergraphs with property (7, 2)
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25390600.svg)](https://doi.org/10.5281/zenodo.25390600) · **Zenodo (PDF + archive):** [10.5281/zenodo.25390600](https://zenodo.org/records/25390600) (Concept DOI: [10.5281/zenodo.25382787](https://doi.org/10.5281/zenodo.25382787)) · **Writeup:** [kevencrick.com/p/erdos-644-property-7-2-upper-bound/](https://kevencrick.com/p/erdos-644-property-7-2-upper-bound/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25382787.svg)](https://doi.org/10.5281/zenodo.25382787) · **Zenodo, all versions (concept DOI):** [10.5281/zenodo.25382787](https://doi.org/10.5281/zenodo.25382787) (version 1.2.0: [10.5281/zenodo.25390600](https://doi.org/10.5281/zenodo.25390600)) · **Writeup:** [kevencrick.com/p/erdos-644-property-7-2-upper-bound/](https://kevencrick.com/p/erdos-644-property-7-2-upper-bound/)
 
 **Author:** Keven Crick (ORCID: 0009-0005-1705-5205)
-**Version:** 1.2.0 (release candidate). It supersedes version 1.1.0 [6] (https://doi.org/10.5281/zenodo.25384162), which proved ⌈16k/19⌉.
+**Version:** 1.3.0 (release candidate, December 20, 2026). It supersedes version 1.2.0 [10] (https://doi.org/10.5281/zenodo.25390600), which proved the same theorem with a four-page note.
 **All versions (concept DOI):** https://doi.org/10.5281/zenodo.25382787
 **License:** CC BY 4.0
-**Changes since 1.1.0:** the bound improves from ⌈16k/19⌉ to ⌈37k/44⌉. The 1.1.0 Lean development is kept verbatim and extended. The new part rests on a machine-generated case analysis that has no separate hand proof; see "Basis of the new step" below. A mutation test of the new part is summarised in `mutant-triage/`.
+**Changes since 1.2.0:** the theorem and the Lean file are unchanged (same SHA-256). New in 1.3.0:
+- `latex/main.pdf` is now a full 10-page paper. It covers the four-test construction, the 56 integer constraints, the structure of the case analysis as integer Farkas certificates, why adaptive responses are used at r = 7 while the companion bounds for r ∈ {8, 9, 10} are non-adaptive, both verification layers, and the limitations.
+- `repro/replay/unified644_replay.cpp` is a dependency-free C++20 program that checks the case analysis outside Lean. It re-encodes the constraints, re-walks the case tree, and refutes every used lemma with an exact integer Farkas certificate. Receipts of runs on x86_64 and aarch64 are in `repro/receipts/farkas_replay_*.json`.
+- `repro/verify_all.py` also checks the replay source and receipts (nine negative controls), and offers `--compare-replay`.
+
+The step from ⌈16k/19⌉ (version 1.1.0) to ⌈37k/44⌉ rests on a machine-generated case analysis that has no separate hand proof; see "Basis of the new step" below.
 
 ## Statement
 
@@ -42,13 +47,21 @@ The new argument has three parts:
    - The declaration runs under a raised limit of `maxHeartbeats 20000000`.
    - No external solver is called. The kernel checks every proof term that `omega` produces.
 
-The accompanying written notes explain how the four tests are chosen. They do not replace this case analysis. Readers who want independent assurance should rely on the kernel check, which can be re-run with `--lean` below, and on the mutation test once its summary is added.
+The paper in `latex/` explains how the four tests are chosen and how the constraints arise. It does not replace this case analysis.
+
+**Independent check of the case analysis outside Lean (new in 1.3.0).** `repro/replay/unified644_replay.cpp` (ISO C++20, standard library only, its own SHA-256 and exact big-integer arithmetic) takes the Lean file as input and:
+- builds the 56 conjuncts of `Initial`, `Response` and `Blocked` from its own transcription, and checks that all 4,343 hypotheses of the 292 `kill` lemmas match them exactly (0 mismatches);
+- walks the 110 case splits and 1,101 leaves of `FourTests.impossible`, checks all 13,244 leaf arguments against the branch active on each path (0 mismatches), and checks that the leaves cover all 2⁴·12⁴ = 331,776 combinations of the split disjunctions;
+- refutes each of the 243 used lemmas with an exact integer Farkas certificate (y ≥ 0, yᵀA = 0, yᵀb < 0), with no branch-and-bound needed;
+- runs three controls that must fail: removing a hypothesis makes a lemma satisfiable, a perturbed certificate is rejected, and a deleted leaf is detected.
+
+Built with `-O3` and separately with AddressSanitizer and UndefinedBehaviorSanitizer, it gave identical outputs on x86_64 and aarch64 (GCC 13.3.0). This check covers only the arithmetic core. That the constraints follow from actual edges rests on the Lean kernel alone.
 
 **Contrast with an earlier exploratory calculation.**
 - During the work on version 1.1.0, an exploratory calculation with the Z3 solver studied a normalised, rational relaxation of this situation. That relaxation became infeasible only for t/k > 37/44, and **remained feasible at equality t/k = 37/44**.
 - It did not handle integer boundaries, and it did not transfer to hypergraphs. It was explicitly not reported as a bound.
 - The present proof is different in kind: an exact integer argument about actual edges, checked in Lean.
-- It covers the equality case too. The first rank where 37/44 is strictly better than 16/19 is **k = 44, with t = 37 exactly on the line t/k = 37/44** (37 instead of 38).
+- It covers the equality case too. The smallest rank where 37/44 is strictly better than 16/19 is **k = 44, with t = 37 exactly on the line t/k = 37/44** (37 instead of 38). Every leaf of the case analysis has a rational Farkas certificate once strict inequalities are written as A + 1 ≤ B, so the integer offsets are what exclude the equality line.
 
 ## How it relates to earlier bounds
 
@@ -60,15 +73,15 @@ The accompanying written notes explain how the four tests are chosen. They do no
 | this work, intermediate (same file) | ⌈27k/32⌉ (`erdos644_bound_27_32`) | 0.84375 |
 | this work, version 1.0.0 [5] (same file) | ⌈(59k + 2(k mod 2))/70⌉ (`erdos644_bound_59_70`) | ≈ 0.8429 |
 | this work, version 1.1.0 [6] (same file) | ⌈16k/19⌉ (`erdos644_bound_16_19`) | ≈ 0.8421 |
-| **this work, version 1.2.0** | **⌈37k/44⌉** (`erdos644_bound_37_44`) | **≈ 0.8409** |
+| **this work, versions 1.2.0 and 1.3.0** | **⌈37k/44⌉** (`erdos644_bound_37_44`) | **≈ 0.8409** |
 
 Each bound in the chain 27/32 → 59/70 → 16/19 → 37/44 is proved in the same file, and each development is reused unchanged by the next.
 
-The 37/44 bound is never larger than the 16/19 bound. Its leading coefficient is smaller by 1/836. The first rank where it is strictly smaller is k = 44 (37 instead of 38); it is also strictly smaller at k = 63, 82, 88, 101 and many larger ranks.
+The 37/44 bound is never larger than the 16/19 bound. Its leading coefficient is smaller by 1/836. The smallest rank where it is strictly smaller is k = 44 (37 instead of 38); it is also strictly smaller at k = 63, 82, 88, 101 and many larger ranks.
 
-Erdős's question asks whether f(k,7) = (3/4 + o(1))k. It remains open; the remaining gap in the leading coefficient is 1/11. The lower bound f(4m,7) ≥ 3m + 1 for m ≥ 10 is due to [2]. For the dependence on the number r of sampled edges as r grows, see [4].
+Erdős's question asks whether f(k,7) = (3/4 + o(1))k. It remains open; the remaining gap in the leading coefficient is 1/11. The lower bound f(4m,7) ≥ 3m + 1 for m ≥ 10 is due to [2]; [7] reports f(4m+1,7) ≥ 3m + 2 for m ≥ 1. The companion release [11] proves ⌊4k/5⌋ + 2, ⌊11k/15⌋ + 2 and ⌊17k/25⌋ + 2 for r = 8, 9, 10 with a non-adaptive bin-covering method. For the dependence on the number r of sampled edges as r grows, see [4].
 
-**Priority.** No smaller unrestricted leading coefficient for f(k,7) was found in dated searches (Zenodo, arXiv, GitHub, OEIS, erdosproblems.com, 2026-12-18); priority is unassessed. Erdős's question whether f(k,7) = (3/4+o(1))k remains open.
+**Priority.** No smaller unrestricted leading coefficient for f(k,7) was found in dated searches (Zenodo, arXiv, GitHub, OEIS, erdosproblems.com, 2026-12-18; refreshed on Zenodo, arXiv, Semantic Scholar and OpenAlex, 2026-12-20); priority is unassessed. Erdős's question whether f(k,7) = (3/4+o(1))k remains open.
 
 **Acknowledgement.** The strategy of minimising an extremal triple of edges, and four early block patterns, follow an argument publicly posted by GitHub user skyvegetable666 in the repository `erdos-644-11-over-13` (revision 671f726), which gives f(k,7) ≤ 11k/13 + 8. The present proof re-derives every implication it uses and is checked end to end in Lean.
 
@@ -110,17 +123,25 @@ The two forms agree for every k ≥ 6, since ⌈222/44⌉ = 6. For k ≤ 5, six 
 From the kit root:
 
 ```sh
-python3 -IB repro/verify_all.py                                        # static checks + recorded results
+sha256sum --strict -c SHA256SUMS
+python3 -IB repro/verify_all.py                                        # static checks + shipped receipts
 python3 -IB repro/verify_all.py --lean /path/to/lean-4.37.0/bin/lean   # adds a live compile
+
+# optional: rebuild and rerun the C++20 replay, then compare with the receipts
+g++ -std=c++20 -O3 -Wall -Wextra -Werror repro/replay/unified644_replay.cpp -o replay
+./replay repro/lean/Erdos_644_37_44.lean replay-out.json
+python3 -IB repro/verify_all.py --compare-replay replay-out.json
 ```
 
-`verify_all.py` uses the Python standard library only. It runs eight built-in negative controls first. Then it checks:
+`verify_all.py` uses the Python standard library only. It begins with nine built-in negative controls. Then it checks:
 - the SHA-256 manifest of this kit;
 - the pinned SHA-256 of the Lean file;
 - that `import Init` is the only import;
 - a forbidden-token scan of the whole file, comments included (`sorry`, `native_decide`, `axiom`, `extern`, `implemented_by`, `unsafe`, macros and others). The one exception is the check for use of the `Lean.` namespace, which is applied to code with comments and strings removed, because a comment in the file ends a sentence with the word "Lean".
 
-It also checks the two shipped records of official Lean 4.37.0 checks, x86_64 and aarch64:
+It also checks the pinned SHA-256 of the replay source and both replay receipts: PASS, identical `-O3` and sanitized outputs, identical outputs on both architectures, and the exact expected counts.
+
+It also checks the two shipped receipts of official Lean 4.37.0 checks, x86_64 and aarch64:
 - both report exit 0, zero errors and zero warnings;
 - both report 125 audited theorems, all depending only on the three standard axioms;
 - the required theorems are `erdos644_bound_37_44`, `Hyper.Fourteen.finite`, `FourTests.impossible`, `Hyper.Fourteen.build`, `Hyper.Fourteen.block`, `Hyper.Arbitrary.transfer`, `erdos644_bound_16_19`, `Hyper.Switch13.finite`, `Hyper.Nineteen.exactCap`, `erdos644_bound_59_70`, `erdos644_bound_27_32` and `Hyper.Arbitrary.exception`.
@@ -151,9 +172,11 @@ Expected live cost: two to three minutes on a recent machine. The recorded runs 
 7. K. Hashimoto, Bounds and exact values for 2-transversals in uniform hypergraphs with property (7,2), Zenodo (2026). https://doi.org/10.5281/zenodo.25224235.
 8. C. Ibáñez Sánchez, Casibus Perplexis: reproducibility audit for three partial results on Erdős problems 167 and 644, Zenodo (2026). https://doi.org/10.5281/zenodo.25323031.
 9. J. Agustin, A symmetric difference criterion for two-point transversals, Zenodo (2026), https://doi.org/10.5281/zenodo.25128486 (see also https://doi.org/10.5281/zenodo.25128487), and Maximum transversal numbers for parity hypergraphs with property (7,2), Zenodo (2026), https://doi.org/10.5281/zenodo.25168561 (see also https://doi.org/10.5281/zenodo.25168562). Cited as related parity-class and lower-bound context only.
+10. K. Crick, A four-test upper bound on transversal numbers of k-uniform hypergraphs with property (7, 2), version 1.2.0, Zenodo (2026). https://doi.org/10.5281/zenodo.25390600.
+11. K. Crick, Upper bounds on transversal numbers of k-uniform hypergraphs with property (r, 2) for r ∈ {8, 9, 10}, Zenodo (2026). https://doi.org/10.5281/zenodo.25379820.
 
 ---
 
 ## Manuscript
 
-- **Manuscript:** `latex/main.pdf` (sources in `latex/main.tex`, `latex/references.bib`, `latex/main.bbl`, Version `1.2.0`, CC-BY-4.0)
+- **Manuscript:** `latex/main.pdf`, a 10-page full paper (sources in `latex/main.tex`, `latex/references.bib`, `latex/main.bbl`; version `1.3.0`; CC-BY-4.0).

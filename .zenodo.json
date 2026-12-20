@@ -2,7 +2,7 @@
   "title": "A Four-Test Upper Bound on Transversal Numbers of k-Uniform Hypergraphs with Property (7, 2)",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "description": "Version 1.2.0. For every family of k-element sets (k ≥ 2) on an arbitrary ground set in which every selection of at most seven members can be met by two points, the family has a transversal of at most ⌈37k/44⌉ points. This is a new version of the record whose version 1.1.0 (doi:10.5281/zenodo.25384162; all versions doi:10.5281/zenodo.25382787) proved ⌈16k/19⌉; it improves that bound by 1/836 in the leading coefficient, first strictly at k = 44 (37 instead of 38). The proof is a single pure-core Lean 4.37.0 file (Init only, no Mathlib) whose final theorem depends only on propext, Classical.choice and Quot.sound; the same file re-proves ⌈27k/32⌉, ⌈(59k+2(k mod 2))/70⌉ and ⌈16k/19⌉. The new step rests entirely on the Lean kernel check: a machine-generated case analysis (1,101 leaves, each closed by one of 292 omega-proved linear-arithmetic lemmas) with no standalone hand proof. To our knowledge this is the best known unrestricted upper bound for f(k,7); Erdős's question whether f(k,7) = (3/4+o(1))k remains open. The kit contains the Lean source, records of official Lean 4.37.0 checks on x86_64 and aarch64, and a standard-library verifier with an optional live compile. The extremal-triple strategy follows an argument publicly posted by GitHub user skyvegetable666 (erdos-644-11-over-13, revision 671f726).",
+  "description": "Version 1.3.0 (full paper). For every family of k-element sets (k ≥ 2) on an arbitrary ground set in which every selection of at most seven members can be met by two points, the family has a transversal of at most ⌈37k/44⌉ points; equivalently f(k,7) ≤ ⌈37k/44⌉ for Erdős Problem #644. The theorem and its pure-core Lean 4.37.0 file (Init only, no Mathlib; axioms propext, Classical.choice, Quot.sound) are unchanged from version 1.2.0 (doi:10.5281/zenodo.25390600). This version adds a 10-page paper giving the complete four-test argument: an extremal empty-core triple, two adaptive responses in each orientation, and four cross-orientation tests, each using at most seven actual edges, which yield 56 integer linear constraints. Their joint infeasibility is a machine-generated case analysis (110 splits, 1,101 leaves, 292 linear lemmas, 243 used). It also adds an independent check of that case analysis outside Lean: a dependency-free C++20 program that re-encodes the constraints, re-walks the case tree (0 mismatches in 4,343 hypotheses and 13,244 leaf arguments; 331,776 combinations covered) and refutes all 243 used lemmas with exact integer Farkas certificates, with identical outputs on x86_64 and aarch64 and under sanitizers. The paper explains why adaptive responses are used at r = 7 while the companion bounds for r ∈ {8, 9, 10} (doi:10.5281/zenodo.25379820) are non-adaptive, and states what is not established about that difference. Erdős's question whether f(k,7) = (3/4+o(1))k remains open (coefficient gap 1/11). Priority is unassessed. The extremal-triple strategy follows an argument publicly posted by GitHub user skyvegetable666 (erdos-644-11-over-13, revision 671f726).",
   "creators": [
     {
       "name": "Crick, Keven",
@@ -16,8 +16,23 @@
     "property (7, 2)",
     "uniform hypergraphs",
     "Lean 4",
-    "formal verification"
+    "formal verification",
+    "Farkas certificates"
   ],
   "license": "cc-by-4.0",
-  "access_right": "open"
+  "access_right": "open",
+  "version": "1.3.0",
+  "publication_date": "2026-12-20",
+  "related_identifiers": [
+    {
+      "identifier": "10.5281/zenodo.25390600",
+      "relation": "isNewVersionOf",
+      "scheme": "doi"
+    },
+    {
+      "identifier": "10.5281/zenodo.25379820",
+      "relation": "references",
+      "scheme": "doi"
+    }
+  ]
 }

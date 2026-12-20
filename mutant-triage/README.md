@@ -70,7 +70,7 @@ The following declarations were mutated:
 **One surviving definition mutant, explained.**
 - In `Hyper.Fourteen.Region`, the second disjunct's bound `2(y − x) ≤ 6t − 5k` was made strict.
 - `Region` is only ever *assumed* by the lemmas that use it. It is *established* in exactly two places, and both still go through with the strict form:
-  - the first disjunct, in `Fourteen.finite`;
+  - the left disjunct, in `Fourteen.finite`;
   - by `omega`, in `reverse`.
 - So this mutant narrows an internal invariant that is not tight. It changes no public statement, and the whole file, including `erdos644_bound_37_44`, still checks.
 - This shows that one inequality in that internal invariant has slack. It does not show that a hypothesis of the main theorem is unused or that its conclusion is trivial.

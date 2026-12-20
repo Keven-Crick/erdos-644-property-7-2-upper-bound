@@ -2,8 +2,9 @@ cff-version: 1.2.0
 message: "If you use this manuscript, Lean 4 formalization, or verification kit, please cite it as below."
 type: software
 title: "A Four-Test Upper Bound on Transversal Numbers of k-Uniform Hypergraphs with Property (7, 2)"
-version: "1.2.0"
-doi: "10.5281/zenodo.25390600"
+version: "1.3.0"
+date-released: "2026-12-20"
+doi: "10.5281/zenodo.25382787"
 license: CC-BY-4.0
 authors:
   - family-names: "Crick"
@@ -22,7 +23,21 @@ keywords:
   - "uniform hypergraphs"
   - "Lean 4"
   - "formal verification"
+  - "Farkas certificates"
 references:
+  - type: software
+    title: "A Four-Test Upper Bound on Transversal Numbers of k-Uniform Hypergraphs with Property (7, 2)"
+    version: "1.2.0"
+    doi: "10.5281/zenodo.25390600"
+    authors:
+      - family-names: "Crick"
+        given-names: "Keven"
+  - type: software
+    title: "Upper Bounds on Transversal Numbers of k-Uniform Hypergraphs with Property (r, 2) for r in {8, 9, 10}"
+    doi: "10.5281/zenodo.25379820"
+    authors:
+      - family-names: "Crick"
+        given-names: "Keven"
   - type: software
     title: "An Exterior-Query Upper Bound on Transversal Numbers of k-Uniform Hypergraphs with Property (7, 2)"
     version: "1.1.0"

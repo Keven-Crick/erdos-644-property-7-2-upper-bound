@@ -1,0 +1,64 @@
+{
+ "kind": "recorded_farkas_replay",
+ "note": "Sanitized receipt of one run of repro/replay/unified644_replay.cpp against repro/lean/Erdos_644_37_44.lean. The program was built twice (ISO C++20 -O3 without -march, and -O1 with AddressSanitizer and UndefinedBehaviorSanitizer); both builds produced identical output, reproduced verbatim under \"output\". Host names and run identifiers are omitted. Recorded result only; verify_all.py checks this receipt; a fresh replay output can be compared with --compare-replay.",
+ "isa": "aarch64",
+ "cxx_version": "g++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+ "builds": {
+  "o3": "-std=c++20 -O3 -Wall -Wextra -Werror",
+  "sanitized": "-std=c++20 -O1 -g -Wall -Wextra -Werror -fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer"
+ },
+ "o3_and_sanitized_outputs_identical": true,
+ "timings_s": {
+  "compile_o3_s": 1.839,
+  "compile_san_s": 3.731,
+  "run_o3_s": 0.417,
+  "run_san_s": 208.229
+ },
+ "lean_file_sha256": "362d0a6d2fdfa63662cf53729576301cf2f8852f5c352f1cf65a80fbe0c51d7e",
+ "replay_source_sha256_as_run": "8e1d482c331f95599a2247f0dd8a965315ccb6ac36e428b32a50e4cda0fb7384",
+ "replay_source_sha256_shipped": "350cdbb0b2241dc6db367a902f86160c8b08abdd8c09903e889d6e108b2f035e",
+ "replay_source_difference": "The shipped source differs from the source that was run only in the comment on line 1114, which was reworded; the compiled program is unaffected.",
+ "verdict": "PASS",
+ "output": {
+  "all_pass": true,
+  "arithmetic_bounds": {
+   "all_ok": true,
+   "counterexample_r15_static_36_73_lt_half": true,
+   "counterexample_r57_pg27_36_241_lt_8_49": true,
+   "first_37_44_strict_over_16_19": 44,
+   "last_37_44_tie_with_16_19": 817,
+   "proprdist_cutoffs_exact": true,
+   "r7_k4400_11_13": 3731,
+   "r7_k4400_37_44": 3700,
+   "r7_k4400_efkt": 3850,
+   "r7_k4400_xiang": 3816,
+   "r8_first_strict_vs_xiang": 6,
+   "r8_last_tie_vs_xiang": 20
+  },
+  "controls": {
+   "nc1_drop_u1_kill0_feasible": true,
+   "nc2_tamper_farkas_cert_rejected": true,
+   "nc3_dropped_branch_caught": true
+  },
+  "cross_isa_digest": "31b3880cd452985200e001bafdfb3c82f5e7d5f4afab29d5aace32994166d39d",
+  "fourtests_replay": {
+   "covered_active_combinations": 331776,
+   "covered_total_with_unused_u9": 663552,
+   "defined_kill_theorems": 292,
+   "failed_kills": 0,
+   "farkas_certs_sha256": "177ec2005e21a57ace3e2e5097954e2182370ba65fa28b79f2f589b461f72c51",
+   "kill_param_algebraic_mismatches": 0,
+   "kill_params_checked": 4343,
+   "leaf_arg_checks": 13244,
+   "leaf_arg_mismatches": 0,
+   "leaf_nodes": 1101,
+   "proved_integer_branch_and_bound": 0,
+   "proved_pure_rational_farkas": 243,
+   "rcases_nodes": 110,
+   "total_farkas_certs_verified": 243,
+   "tree_clean_end": true,
+   "unused_kill_theorems": 49,
+   "used_kill_theorems": 243
+  }
+ }
+}
